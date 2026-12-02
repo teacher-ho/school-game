@@ -9,6 +9,8 @@
   html,body{height:100%;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#2b2340;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#3c6e3a}
   button{font:inherit;cursor:pointer;color:inherit}
   .hidden{display:none!important}
+  .chip.eff{font-size:14px;padding:4px 9px;animation:pulse 1s ease-in-out infinite}
+  @media (max-width:560px){ #effBar .chip{font-size:11px;padding:3px 6px} }
   #plBar{position:fixed;left:6px;bottom:60px;z-index:5;display:flex;flex-direction:column;gap:4px;pointer-events:none}
   #plBar .pl{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.92);border:3px solid;border-radius:999px;padding:2px 10px 2px 4px;font-size:13px;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.2)}
   #plBar .pl.me{transform:scale(1.06);transform-origin:left center}
@@ -24,7 +26,7 @@
   #hpFaces img{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 2px}
   #hamBtn.ready{animation:hamGlow .8s ease-in-out infinite alternate}
   @keyframes hamGlow{to{box-shadow:0 4px 0 rgba(0,0,0,.25),0 0 0 5px #ffd23f}}
-  @media (max-width:560px){ #bottom .btn{padding:9px 10px;font-size:14px} #bottom{width:calc(100% - 12px);justify-content:center} }
+  @media (max-width:560px){ #bottom .btn{padding:8px 9px;font-size:13px} #bottom{width:calc(100% - 12px);justify-content:center;flex-wrap:wrap;gap:6px} #bottom #waveBtn{flex-basis:100%;order:-1} #bottom #waveBtn small{display:none} }
   #cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
   #top{position:fixed;top:6px;left:6px;right:6px;display:flex;align-items:center;gap:6px;z-index:5;pointer-events:none}
   #top > *{pointer-events:auto}
@@ -119,13 +121,14 @@
   <span class="chip">💰 <b id="hGold">0</b></span>
   <span class="chip">🌊 웨이브 <b id="hWave">0</b>/<span id="hWaveMax">20</span></span>
   <span class="chip" id="feverChip">🔥 피버 <span class="fbar"><i id="feverBar"></i></span> <b id="feverTxt">0%</b></span>
+  <span id="effBar" style="display:flex;gap:4px"></span>
   <span class="sp"></span>
   <button class="ib" id="spdBtn">▶ x1</button>
   <button class="ib" id="pauseBtn">⏸️</button>
   <button class="ib" id="muteBtn">🔊</button>
 </div>
 <div id="plBar" class="hidden"></div>
-<div id="bottom" class="hidden"><button class="btn p" id="skillBtn">⚡ 국왕의 번개</button><button class="btn r" id="hamBtn">🔨 친구 망치</button><button class="btn g" id="waveBtn">▶ 웨이브 시작!</button></div>
+<div id="bottom" class="hidden"><button class="btn p" id="skillBtn">⚡ 국왕의 번개</button><button class="btn y" id="itemBtn">🎒 아이템</button><button class="btn r" id="hamBtn">🔨 친구 망치</button><button class="btn g" id="waveBtn">▶ 웨이브 시작!</button></div>
 <div id="msg"></div>
 <div id="hamPick" class="hidden"><div class="hpBox"><h3>🔨 어떤 친구를 부를까?</h3><p>거대한 친구가 나타나 망치로 쾅! 몬스터를 모두 혼내줘요</p><div id="hpFaces"></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn y" id="hpRand">🎲 아무나!</button><button class="btn" id="hpX">취소</button></div></div></div>
 <div id="panel" class="hidden"></div>
@@ -166,6 +169,8 @@
     ↔️ 지은 친구를 누르고 <b>옮기기</b>를 하면 다른 칸으로 이사할 수 있어요.<br>
     🔥 <b>피버 타임</b>: 몬스터를 잡으면 피버 게이지가 차요. 가득 차면 8초 동안 공격 2배 빨리 + 힘 1.5배 + 돈 2배!<br>
     👾 몬스터: 🐀쥐 떼(빠름) · 🐢거북(단단) · 🧚요정(친구 치료) · 👻유령(가끔 사라짐) · 🦠세균(둘로 나뉨) · 🦅독수리(하늘) · 🗿골렘(느려지지 않음) · 보스 🐲🦑🤖😈<br>
+    🎒 <b>아이템 상점</b>: 💰로 🧪물약 · 🧊얼음 폭탄 · ☄️메테오 · 🌪️회오리 · 🐌달팽이 시계 · 🍬힘내라 사탕 · 🍀행운 클로버 · 🔰수호 방패 · 🌧️화살비 · 🐉용 친구 · 🎁깜짝 상자!<br>
+    💥 <b>처치 이펙트</b>: 왕국 꾸미기 → 🎨 스킨에서 몬스터를 잡을 때 나오는 효과를 바꿔요!<br>
     🏆 20웨이브를 막으면 승리! 그다음엔 무한 모드로 계속할 수 있어요.
   </div></details></div>
 </div>
@@ -305,7 +310,7 @@ function newGame(){ buildMap(SET.map);
     fever:0, feverT:0, moving:null, spawnN:0, nextList:waveList(1)}; initPlayers(); }
 function initPlayers(){ const g0 = G.gold; delete G.gold; delete G.skillCd; delete G.hamCd;
   G.pl = NET.on ? NET.players.map(p => ({pid:p.pid, name:p.name, face:p.face, col:p.col})) : [{pid:MY_PID, name:myName(), face:myFace(), col:0}];
-  G.pg = {}; G.pcd = {}; G.tid = 1; G.gid = Math.floor(Math.random()*1e9); G.pl.forEach(p => { G.pg[p.pid] = g0; G.pcd[p.pid] = {s:0, h:0}; }); actorProps(G); }
+  G.pg = {}; G.pcd = {}; G.tid = 1; G.gid = Math.floor(Math.random()*1e9); G.eff = freshEff(); G.drag = null; G.itemMode = null; G.pl.forEach(p => { G.pg[p.pid] = g0; G.pcd[p.pid] = {s:0, h:0}; }); actorProps(G); }
 function actorProps(o){ const cd = () => o.pcd[ACTOR] || (o.pcd[ACTOR] = {s:0, h:0});
   Object.defineProperty(o, 'gold', {get(){ return o.pg[ACTOR] || 0; }, set(v){ o.pg[ACTOR] = v; }, configurable:true});
   Object.defineProperty(o, 'skillCd', {get(){ return cd().s; }, set(v){ cd().s = v; }, configurable:true});
@@ -434,10 +439,18 @@ function draw(){ ctx.setTransform(DPR,0,0,DPR,0,0); if(G && G.shakeT > 0){ const
     else if(f.kind === 'txt'){ const [x, y] = px(f.x, f.y); ctx.globalAlpha = 1 - k*k; ctx.font = `900 ${f.size}px sans-serif`; ctx.fillStyle = f.c; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.strokeText(f.txt, x, y - k*T*.8); ctx.fillText(f.txt, x, y - k*T*.8); ctx.globalAlpha = 1; }
     else if(f.kind === 'banner'){ ctx.globalAlpha = k < .15 ? k/.15 : 1 - Math.max(0, k - .7)/.3; ctx.font = `900 ${T*1.1}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 10; ctx.strokeStyle = '#7a1fa2'; ctx.fillStyle = `hsl(${G.t*400 % 360},95%,62%)`;
       const by = OY + T*GH/2; ctx.save(); ctx.translate(VW/2, by); ctx.scale(1 + Math.sin(k*20)*.04, 1 + Math.sin(k*20)*.04); ctx.strokeText(f.txt, 0, 0); ctx.fillText(f.txt, 0, 0); ctx.restore(); ctx.globalAlpha = 1; }
+    else if(f.kind === 'emo'){ const [x, y] = f.fix ? px(f.x, f.y) : px(f.x + f.vx*f.t, f.y + f.vy*f.t + (f.rise ? -f.t*.8 : f.t*f.t*2.4)); ctx.globalAlpha = Math.min(1, (1 - k)*2); emoji(f.e, x, y, T*(f.sz || .4)*(1 + (f.fix ? 0 : k*.3))); ctx.globalAlpha = 1; }
     else if(f.kind === 'p'){ const [x, y] = px(f.x + f.vx*f.t, f.y + f.vy*f.t + f.t*f.t*2); ctx.globalAlpha = 1-k; ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } });
   if(G.feverT > 0){ const a = .25 + .15*Math.sin(G.t*10); ctx.lineWidth = 12; ctx.strokeStyle = `hsla(${G.t*300 % 360},95%,60%,${a + .4})`; ctx.strokeRect(OX + 6, OY + 6, T*GW - 12, T*GH - 12);
     for(let k = 0; k < 6; k++){ const [x, y] = px((G.t*2 + k*2.7) % GW, (Math.sin(G.t + k)*.5 + .5)*GH); emoji(['🎉','✨','🔥','⭐'][k % 4], x, y, T*.4); } }
-  if(G.skillMode){ ctx.fillStyle = 'rgba(80,60,160,.18)'; ctx.fillRect(0, 0, VW, VH); }
+  if(G.skillMode || G.itemMode){ ctx.fillStyle = G.itemMode ? 'rgba(255,120,40,.15)' : 'rgba(80,60,160,.18)'; ctx.fillRect(0, 0, VW, VH); }
+  if(G.eff){ if(G.eff.freeze > 0){ ctx.fillStyle = 'rgba(160,220,255,.18)'; ctx.fillRect(OX, OY, T*GW, T*GH); }
+    if(G.eff.slow > 0){ ctx.fillStyle = 'rgba(120,80,200,.08)'; ctx.fillRect(OX, OY, T*GW, T*GH); }
+    if(G.eff.shield > 0){ const [c, r] = castleTile(); let [x, y] = px(c + .5, r + .5); x = Math.min(x, OX + T*GW - T*.9); y = Math.max(y, OY + T*.9); ctx.save(); ctx.globalAlpha = .35 + .15*Math.sin(G.t*6); ctx.fillStyle = '#74c0fc'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y - T*.3, T*1.25, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if(G.eff.rush > 0) G.towers.forEach((t, i) => { if(Math.sin(G.t*6 + i*1.7) > .6){ const [x, y] = px(t.c + .5, t.r + .5); emoji('✨', x + T*.3, y - T*.35, T*.24); } });
+    if(G.eff.luck > 0){ const [x, y] = px(GW - .6, .5); emoji('🍀', x, y + Math.sin(G.t*4)*3, T*.5); } }
+  (G.meteors || []).forEach(m => { const k = Math.min(1, m.t/.7), [x, y] = px(m.x, m.y); ctx.save(); ctx.globalAlpha = .5; ctx.strokeStyle = '#ff6b00'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(x, y, T*2.2*(1.2 - k*.2), 0, 7); ctx.stroke(); ctx.restore(); if(!m.hit) emoji('☄️', x + (1 - k)*T*4, y - (1 - k)*T*6, T*(.7 + k*.6)); });
+  if(G.drag){ const D = G.drag, [x, y] = px(...posAt(Math.max(0, D.s), D.pi)), [x2] = px(...posAt(Math.max(0, D.s - .3), D.pi)); ctx.save(); ctx.translate(x, y - T*.35 + Math.sin(G.t*8)*T*.08); if(x2 > x) ctx.scale(-1, 1); emoji('🐉', 0, 0, T*1.25); ctx.restore(); for(let i = 0; i < 3; i++){ const [fx, fy] = px(...posAt(Math.max(0, D.s - .5 - i*.35), D.pi)); emoji('🔥', fx + rnd(-4, 4), fy + rnd(-4, 4), T*(.5 - i*.1)); } }
   drawSky(ctx, VW, VH, G.t);
   if(G.ham) drawHammer();
   if(G.paused){ ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = '#fff'; ctx.font = '900 44px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⏸️ 잠깐 멈춤', VW/2, VH/2); } }
@@ -462,17 +475,68 @@ function damage(e, d, opt={}){ if(e.hp <= 0) return; const D = ET[e.type];
   if(D.armor && !opt.pierce) d = Math.max(d*.25, d - D.armor); if(opt.air && D.fly) d *= 2;
   e.hp -= d; e.flash = .08;
   if(e.hp <= 0 && D.revive && !e.revived){ e.revived = true; e.hp = e.maxHp*.5; e.bub = 0; txt(e.x, e.y - .5, '🧟 으어어… 부활!', '#2f9e44', 16); parts(e.x, e.y, 8, ['#69db7c','#2f9e44']); return; }
-  if(e.hp <= 0){ const g = Math.round(D.gold * (1 + G.wave*.02) * (G.feverT > 0 ? 2 : 1)); giveAll(g); G.kills++; txt(e.x, e.y - .3, '+' + g, '#b7791f', 18); SND.coin(); parts(e.x, e.y, 8, ['#ffd23f','#fff','#a3e635']);
+  if(e.hp <= 0){ const g = Math.round(D.gold * (1 + G.wave*.02) * (G.feverT > 0 ? 2 : 1) * (G.eff.luck > 0 ? 2 : 1)); giveAll(g); G.kills++; txt(e.x, e.y - .3, '+' + g, '#b7791f', 18); SND.coin(); parts(e.x, e.y, 8, ['#ffd23f','#fff','#a3e635']); killFx(e.x, e.y);
     if(G.feverT <= 0){ G.fever += D.boss ? 35 : D.hp >= 150 ? 8 : 4; if(G.fever >= 100) startFever(); }
     if(D.split){ for(let k = 0; k < 2; k++) spawn(D.split, {pi:e.pi, s:Math.max(0, e.s - k*.3)}); }
     if(D.boss){ SND.win(); earnCoins(10); msg(`${D.ic} ${D.n}를 물리쳤어요! 🪙+10`, 2200); } } }
 function slowE(e, k, t){ if(ET[e.type].noslow) return; if(e.slow <= 0 || k >= e.slowK){ e.slowK = k; } e.slow = Math.max(e.slow, t); }
+/* ================= 🎒 아이템 ================= */
+const freshEff = () => ({freeze:0, luck:0, slow:0, rush:0, shield:0, rain:0});
+const ITEMS = [
+  {k:'potion', ic:'🧪', n:'회복 물약', cost:110, d:'성 ❤️ +3'},
+  {k:'freeze', ic:'🧊', n:'얼음 폭탄', cost:140, d:'몬스터 모두 3초 꽁꽁'},
+  {k:'meteor', ic:'☄️', n:'메테오', cost:130, d:'누른 곳에 큰 운석 쾅!', aim:true},
+  {k:'tornado', ic:'🌪️', n:'회오리바람', cost:150, d:'몬스터를 뒤로 휘잉~ 날려요'},
+  {k:'slow', ic:'🐌', n:'달팽이 시계', cost:120, d:'10초 동안 몬스터 느릿느릿'},
+  {k:'rush', ic:'🍬', n:'힘내라 사탕', cost:130, d:'10초 동안 친구들 공격 1.6배 빨리'},
+  {k:'luck', ic:'🍀', n:'행운 클로버', cost:100, d:'20초 동안 몬스터 돈 2배'},
+  {k:'shield', ic:'🔰', n:'수호 방패', cost:180, d:'12초 동안 성이 안 다쳐요'},
+  {k:'rain', ic:'🌧️', n:'화살비', cost:160, d:'6초 동안 하늘에서 화살이 쏟아져요'},
+  {k:'dragon', ic:'🐉', n:'용 친구 소환', cost:220, d:'용이 길을 거꾸로 날며 불을 뿜어요'},
+  {k:'gift', ic:'🎁', n:'깜짝 상자', cost:70, d:'뭐가 나올까? 아이템 하나 랜덤!'} ];
+const itemCost = it => it.cost + G.wave*4;
+const effSpd = D => G.eff.freeze > 0 ? (D.boss ? .25 : 0) : G.eff.slow > 0 ? (D.noslow ? .8 : .45) : 1;
+function tickEff(dt, sim){ const E = G.eff; for(const k in E) if(E[k] > 0) E[k] = Math.max(0, E[k] - dt);
+  if(sim && E.rain > 0){ G.rainT = (G.rainT || 0) - dt; if(G.rainT <= 0){ G.rainT = .12; const tg = G.enemies.filter(targetable); for(let i = 0; i < 3; i++){ const e = tg.length ? pick(tg) : null, x = e ? e.x + rnd(-.3,.3) : rnd(0, GW), y = e ? e.y + rnd(-.3,.3) : rnd(0, GH);
+      G.fx.push({kind:'beam', x1:x - .6, y1:y - 2.2, x2:x, y2:y, c:'#8d6e63', w:3, t:0, d:.18}); if(e) damage(e, 10 + G.wave*3, {air:true}); } lim('rn', 120, () => tone(1300, .04, 'triangle', .02, -700)); } }
+  if(G.drag){ const D = G.drag; D.s -= 3.6*dt; D.t += dt; if(sim){ D.cd = (D.cd || 0) - dt; const [x, y] = posAt(Math.max(0, D.s), D.pi);
+      if(D.cd <= 0){ D.cd = .22; G.enemies.forEach(e => { if(e.hp > 0 && Math.hypot(e.x - x, e.y - y) < 1.4){ damage(e, 30 + G.wave*9, {pierce:true, air:true}); e.burn = .6; } }); G.fx.push({kind:'boom', x:x + rnd(-.3,.3), y:y + rnd(-.3,.3), r:.7, c:'#ff6b00', t:0, d:.35}); lim('dg', 260, () => noise(.2, .1, 900)); } }
+    if(D.s < -.5) G.drag = null; } }
+function useItem(k, x, y){ let it = ITEMS.find(o => o.k === k); if(!it) return; const cost = itemCost(it); if(G.gold < cost){ if(ACTOR === MY_PID){ SND.no(); msg('💰 돈이 부족해요!', 1400); } return; }
+  G.gold -= cost; const who = (pInfo(ACTOR) || {name:'나'}).name, by = NET.on ? `${who}의 ` : '';
+  if(k === 'gift'){ const pool = ITEMS.filter(o => o.k !== 'gift'); it = pick(pool); k = it.k; txt(GW/2, GH/2 - 1, '🎁 짜잔!', '#e64980', 26); [523,784,1047].forEach((f,i) => tone(f, .12, 'triangle', .07, 0, i*.08));
+    if(it.aim){ let best = -1; x = GW/2; y = GH/2; G.enemies.forEach(e => { const n = G.enemies.filter(o => Math.hypot(o.x - e.x, o.y - e.y) < 2).length; if(n > best){ best = n; x = e.x; y = e.y; } }); } }
+  const E = G.eff, banner = t => G.fx.push({kind:'banner', txt:t, t:0, d:1.8});
+  if(k === 'potion'){ G.lives += 3; const [c, r] = castleTile(); txt(c + .5, r - .3, '❤️ +3', '#e11d48', 26); G.fx.push({kind:'ring', x:c + .5, y:r + .5, r:1.6, c:'#ff8fab', t:0, d:.7}); [660,880,1100].forEach((f,i) => tone(f, .15, 'sine', .06, 200, i*.08)); }
+  else if(k === 'freeze'){ E.freeze = 3; G.enemies.forEach(e => { G.fx.push({kind:'emo', e:'🧊', x:e.x, y:e.y, vx:0, vy:0, rise:0, t:0, d:3, sz:.7, fix:1, _l:1}); }); banner('🧊 꽁꽁 얼어라!'); tone(2000, .5, 'sine', .07, -1600); noise(.4, .12, 5000); }
+  else if(k === 'meteor'){ const tx = clamp(+x || GW/2, 0, GW), ty = clamp(+y || GH/2, 0, GH); G.meteors = G.meteors || []; G.meteors.push({x:tx, y:ty, t:0}); tone(400, .7, 'sawtooth', .05, -350); }
+  else if(k === 'tornado'){ G.enemies.forEach(e => { if(e.hp <= 0) return; e.s = Math.max(0, e.s - (ET[e.type].boss ? 1 : 2.6)); [e.x, e.y] = posAt(e.s, e.pi); G.fx.push({kind:'emo', e:'💨', x:e.x, y:e.y, vx:rnd(-1,1), vy:-1, rise:1, t:0, d:.8, _l:1}); });
+    PATHS.forEach((P, i) => { for(let s = 1; s < P.len; s += 2.5){ const [px2, py2] = posAt(s, i); G.fx.push({kind:'emo', e:'🌪️', x:px2, y:py2, vx:-1.5, vy:0, rise:0, t:0, d:1, sz:.8, _l:1}); } }); banner('🌪️ 휘이잉~!'); noise(1, .2, 700); }
+  else if(k === 'slow'){ E.slow = 10; banner('🐌 느릿느릿~'); [400,300,200].forEach((f,i) => tone(f, .25, 'sine', .06, 0, i*.15)); }
+  else if(k === 'rush'){ E.rush = 10; banner('🍬 힘내라 친구들!'); G.towers.forEach(t => G.fx.push({kind:'emo', e:'💪', x:t.c + .5, y:t.r + .2, vx:0, vy:0, rise:1, t:0, d:1, _l:1})); [523,659,784,1047].forEach((f,i) => tone(f, .1, 'square', .05, 0, i*.06)); }
+  else if(k === 'luck'){ E.luck = 20; banner('🍀 돈이 두 배!'); for(let i = 0; i < 16; i++) G.fx.push({kind:'emo', e:pick(['🍀','💰','🪙']), x:rnd(0, GW), y:rnd(0, GH), vx:0, vy:0, rise:1, t:0, d:1.2, _l:1}); [1047,1319,1568].forEach((f,i) => tone(f, .12, 'triangle', .06, 0, i*.07)); }
+  else if(k === 'shield'){ E.shield = 12; banner('🔰 성 방패 발동!'); const [c, r] = castleTile(); G.fx.push({kind:'ring', x:c + .5, y:r + .5, r:2.4, c:'#4dabf7', t:0, d:.9}); tone(300, .6, 'sine', .07, 600); }
+  else if(k === 'rain'){ E.rain = 6; banner('🌧️ 화살비다!'); noise(.6, .1, 3000); }
+  else if(k === 'dragon'){ const pi = Math.floor(Math.random()*PATHS.length); G.drag = {pi, s:PATHS[pi].len + .5, t:0, cd:0}; banner('🐉 용 친구 등장!'); say('용아, 불을 뿜어라!'); tone(120, .8, 'sawtooth', .08, 200); noise(.8, .15, 400); }
+  msg(`${it.ic} ${by}${it.n}!`, 1600); hud(); }
+function meteorTick(dt){ if(!G.meteors || !G.meteors.length) return; G.meteors.forEach(m => { m.t += dt; if(!m.hit && m.t >= .7){ m.hit = true; const r = 2.2, dmg = 180 + G.wave*40;
+    G.fx.push({kind:'boom', x:m.x, y:m.y, r, c:'#ff922b', t:0, d:.6}, {kind:'ring', x:m.x, y:m.y, r:r + 1, c:'#ffd43b', t:0, d:.7}); G.shakeT = Math.max(G.shakeT, .45); noise(.7, .35, 200); tone(70, .6, 'sine', .25, -30);
+    G.enemies.forEach(e => { if(Math.hypot(e.x - m.x, e.y - m.y) <= r) damage(e, dmg, {pierce:true, air:true}); }); txt(m.x, m.y - .8, '☄️ 쾅!!', '#e8590c', 28); } }); G.meteors = G.meteors.filter(m => m.t < .8); }
+function killFx(x, y){ const S = skin('kfx'); if(!S || !S.e || !G) return; for(let i = 0; i < 4; i++) G.fx.push({kind:'emo', e:S.e[i % S.e.length], x, y, vx:rnd(-1.4, 1.4), vy:S.rise ? -.5 : rnd(-2.2, -1), rise:S.rise ? 1 : 0, t:0, d:.9, sz:.36, _l:1}); }
+function itemPanel(){ if(!G || G.over) return; G.sel = null; G.skillMode = false; G.itemMode = null; SND.click();
+  $('panel').innerHTML = `<h3>🎒 아이템 상점 <span style="font-size:13px;color:#6b5a85">내 💰로 사서 바로 써요!</span><button class="x" id="pX">✕</button></h3>
+    <div class="opts">${ITEMS.map(it => `<button class="opt" data-it="${it.k}" ${G.gold < itemCost(it) ? 'disabled' : ''}><span class="i">${it.ic}</span>${it.n}<span class="c">💰${itemCost(it)}</span><small>${it.d}</small></button>`).join('')}</div>`;
+  $('panel').classList.remove('hidden'); $('pX').onclick = closePanel;
+  $('panel').querySelectorAll('[data-it]').forEach(b => b.onclick = () => { const it = ITEMS.find(o => o.k === b.dataset.it); if(G.gold < itemCost(it)){ SND.no(); return; } closePanel();
+    if(it.aim){ G.itemMode = it.k; msg(`${it.ic} ${it.n}을(를) 떨어뜨릴 곳을 눌러요!`, 2400); return; } act({a:'item', k:it.k}); }); }
+function effChips(){ const el = $('effBar'); if(!el || !G || !G.eff) return; const E = G.eff, L = [['freeze','🧊'],['slow','🐌'],['rush','🍬'],['luck','🍀'],['shield','🔰'],['rain','🌧️']].filter(([k]) => E[k] > 0);
+  el.innerHTML = L.map(([k, ic]) => `<span class="chip eff">${ic} ${Math.ceil(E[k])}</span>`).join('') + (G.drag ? '<span class="chip eff">🐉</span>' : ''); }
 function startFever(){ G.fever = 0; G.feverT = 8; G.fx.push({kind:'banner', txt:'🔥 피버 타임! 🔥', t:0, d:2}); say('피버 타임!'); [523,659,784,1047,1319,1568].forEach((f,i) => tone(f,.12,'square',.06,0,i*.06)); }
 function blockersNear(e){ if(ET[e.type].fly) return null;
   const g = G.towers.find(t => t.type === 'guard' && t.dead <= 0 && t.ps[e.pi] != null && Math.abs(e.s - t.ps[e.pi]) < .45 && e.s < t.ps[e.pi] + .2); if(g) return g;
   const h = G.hounds.find(h => h.dead <= 0 && h.target === e && Math.hypot(h.x - e.x, h.y - e.y) < .5); return h || null; }
 function nearestTarget(cx, cy, range, filter){ let tgt = null; for(const e of G.enemies){ if(!targetable(e) || (filter && !filter(e))) continue; if(Math.hypot(e.x - cx, e.y - cy) <= range && (!tgt || e.s/PATHS[e.pi].len > tgt.s/PATHS[tgt.pi].len)) tgt = e; } return tgt; }
-function update(dt){ G.t += dt; G.castleShake = Math.max(0, G.castleShake - dt); for(const p in G.pcd){ const c = G.pcd[p]; c.s = Math.max(0, c.s - dt); c.h = Math.max(0, c.h - dt); } G.portals.forEach(o => o.flash = Math.max(0, o.flash - dt));
+function update(dt){ G.t += dt; G.castleShake = Math.max(0, G.castleShake - dt); for(const p in G.pcd){ const c = G.pcd[p]; c.s = Math.max(0, c.s - dt); c.h = Math.max(0, c.h - dt); } tickEff(dt, true); G.portals.forEach(o => o.flash = Math.max(0, o.flash - dt));
   if(G.feverT > 0){ G.feverT -= dt; if(G.feverT <= 0) msg('피버 타임 끝! 다시 모아요 🔥', 1500); else if(Math.floor(G.feverT*4) !== Math.floor((G.feverT + dt)*4)) tone(660 + (Math.floor(G.feverT*4) % 4)*110, .06, 'square', .025); }
   const tdt = dt*(G.feverT > 0 ? 2 : 1);
   if(G.spawnQ.length){ G.spawnT -= dt; if(G.spawnT <= 0){ const k = G.spawnQ.shift(); spawn(k, spawnSrc(k)); G.spawnT = k === 'rat' || k === 'bee' ? .18 : Math.max(.35, .85 - G.wave*.02); } }
@@ -488,12 +552,12 @@ function update(dt){ G.t += dt; G.castleShake = Math.max(0, G.castleShake - dt);
     let trapSlow = 0; G.towers.forEach(t => { if(t.type === 'trap' && !D.fly && t.ps[e.pi] != null && Math.abs(e.s - t.ps[e.pi]) < .5) trapSlow = Math.max(trapSlow, TT.trap.lv[t.lv].slow); });
     const b = blockersNear(e);
     if(b){ e.atkT -= dt; if(e.atkT <= 0 && D.atk){ e.atkT = .9; b.hp -= D.atk * (1 + G.wave*.05); b.hitT = .15; SND.hit(); } }
-    else { const sl = D.noslow ? 0 : Math.max(e.slow > 0 ? e.slowK : 0, trapSlow); e.s += D.spd*dt*(1 - sl)*(D.rage && e.hp < e.maxHp*.5 ? 2.1 : 1); }
+    else { const sl = D.noslow ? 0 : Math.max(e.slow > 0 ? e.slowK : 0, trapSlow); e.s += D.spd*dt*(1 - sl)*(D.rage && e.hp < e.maxHp*.5 ? 2.1 : 1)*effSpd(D); }
     [e.x, e.y] = posAt(e.s, e.pi);
-    if(e.s >= PATHS[e.pi].len){ e.hp = 0; e.done = true; const L = D.lives || 1; G.lives -= L; if(D.steal){ let g = 0; for(const p in G.pg){ const s2 = Math.min(G.pg[p], D.steal); G.pg[p] -= s2; g = Math.max(g, s2); } if(g) txt(e.x, e.y - 1, `💰-${g} 도둑맞았다!`, '#c92a2a', 20); } G.castleShake = .4; SND.ouch(); txt(e.x, e.y - .5, `-${L}❤️`, '#e11d48', 24); } }
+    if(e.s >= PATHS[e.pi].len){ e.hp = 0; e.done = true; const L = G.eff.shield > 0 ? 0 : (D.lives || 1); G.lives -= L; if(!L) G.fx.push({kind:'ring', x:e.x, y:e.y, r:1.2, c:'#74c0fc', t:0, d:.5}); if(D.steal){ let g = 0; for(const p in G.pg){ const s2 = Math.min(G.pg[p], D.steal); G.pg[p] -= s2; g = Math.max(g, s2); } if(g) txt(e.x, e.y - 1, `💰-${g} 도둑맞았다!`, '#c92a2a', 20); } if(L){ G.castleShake = .4; SND.ouch(); txt(e.x, e.y - .5, `-${L}❤️`, '#e11d48', 24); } else { tone(1200, .12, 'sine', .06, -400); txt(e.x, e.y - .5, '🛡️ 막았다!', '#1c7ed6', 20); } } }
   G.enemies = G.enemies.filter(e => e.hp > 0);
   G.towers.forEach(t => t.buff = 0); G.towers.forEach(d => { if(d.type === 'drum' && !(d.stun > 0)){ const L = TT.drum.lv[d.lv]; G.towers.forEach(o => { if(o !== d && o.type !== 'drum' && Math.hypot(o.c - d.c, o.r - d.r) <= L.range) o.buff = Math.max(o.buff, L.buff); }); } });
-  for(const t of G.towers){ const L = TT[t.type].lv[t.lv]; t.cd -= tdt*(1 + (t.buff || 0)); t.recoil -= dt*4; t.zapT = (t.zapT || 0) - dt; t.burnT = (t.burnT || 0) - dt; t.glow = (t.glow || 0) - dt;
+  for(const t of G.towers){ const L = TT[t.type].lv[t.lv]; t.cd -= tdt*(1 + (t.buff || 0))*(G.eff.rush > 0 ? 1.6 : 1); t.recoil -= dt*4; t.zapT = (t.zapT || 0) - dt; t.burnT = (t.burnT || 0) - dt; t.glow = (t.glow || 0) - dt;
     const cx = t.c + .5, cy = t.r + .5;
     if(t.stun > 0){ t.stun -= dt; continue; }
     if(t.type === 'guard'){ if(t.dead > 0){ t.dead -= dt; if(t.dead <= 0){ t.hp = t.maxHp; txt(cx, t.r + .2, '🛡️ 다시 출동!', '#3a86ff', 16); } continue; }
@@ -548,6 +612,7 @@ function update(dt){ G.t += dt; G.castleShake = Math.max(0, G.castleShake - dt);
       if(s.k >= 1){ s.dead = true; G.fx.push({kind:'boom', x:s.tx, y:s.ty, r:s.splash, t:0, d:.35}); parts(s.tx, s.ty, 8, ['#ff9f1c','#ffd23f','#555']);
         G.enemies.forEach(e => { if(e.phaseT > 0) return; const d = Math.hypot(e.x - s.tx, e.y - s.ty); if(d <= s.splash) damage(e, s.dmg*(d < s.splash*.4 ? 1 : .6)); }); } } }
   G.shots = G.shots.filter(s => !s.dead);
+  meteorTick(dt);
   G.fx.forEach(f => f.t += dt); G.fx = G.fx.filter(f => f.t < f.d);
   if(G.inWave && !G.spawnQ.length && !G.enemies.length){ G.inWave = false; const bonus = 15 + G.wave*3; let farm = 0;
     G.towers.forEach(t => { if(t.type === 'farm'){ const g = TT.farm.lv[t.lv].gold; farm += g; const ow = t.owner || MY_PID; G.pg[ow] = (G.pg[ow] || 0) + g; t.glow = 1.2; txt(t.c + .5, t.r, `🌾 +${g}`, '#b7791f', 18); } });
@@ -565,6 +630,7 @@ function startWave(){ if(G.over) return; ac();
   const boss = G.spawnQ.find(k => ET[k].boss);
   msg(boss ? `${ET[boss].ic} 웨이브 ${G.wave} — ${ET[boss].n}가 와요!` : `🌊 웨이브 ${G.wave} 시작!`, 2000); if(boss) say(`${ET[boss].n}가 나타났다!`); hud(); }
 $('waveBtn').onclick = () => act({a:'wave'});
+$('itemBtn').onclick = itemPanel;
 $('skillBtn').onclick = () => { if(!G || G.skillCd > 0) return; G.skillMode = !G.skillMode; closePanel(); SND.click(); if(G.skillMode) msg('⚡ 번개를 떨어뜨릴 곳을 눌러요!', 2000); hud(); };
 function thunder(x, y){ const dmg = 60 + G.wave*14; G.fx.push({kind:'bolt', x, y, r:1.6, t:0, d:.5}); SND.thunder(); G.enemies.forEach(e => { if(Math.hypot(e.x - x, e.y - y) <= 1.6){ damage(e, dmg, {pierce:true}); slowE(e, .4, 2); } });
   G.skillCd = Math.max(8, 25 - G.B.bolt); G.skillMode = false; say('국왕의 번개!'); hud(); }
@@ -651,6 +717,7 @@ function canPlace(k, c, r, self){ if(c < 0 || r < 0 || c >= GW || r >= GH) retur
   if(G.towers.some(t => t !== self && t.c === c && t.r === r)) return false; const path = onPath.has(c + ',' + r); if(!!TT[k].path !== path) return false;
   if(path){ const ps = psArr(c, r); if(ps.some(s => s != null && s < .8)) return false; } return true; }
 cv.addEventListener('pointerdown', e => { if(!G || G.over) return; ac(); const x = (e.clientX - OX)/T, y = (e.clientY - OY)/T;
+  if(G.itemMode){ const k = G.itemMode; G.itemMode = null; if(x >= 0 && y >= 0 && x < GW && y < GH) act({a:'item', k, x:Math.round(x*100)/100, y:Math.round(y*100)/100}); return; }
   if(G.skillMode){ if(x >= 0 && y >= 0 && x < GW && y < GH){ G.skillMode = false; act({a:'bolt', x:Math.round(x*100)/100, y:Math.round(y*100)/100}); } return; }
   const c = Math.floor(x), r = Math.floor(y);
   if(G.moving){ const t = G.moving; if(t.c === c && t.r === r){ G.moving = null; msg('옮기기를 취소했어요', 1200); return; }
@@ -710,20 +777,21 @@ function applyAct(a, pid){ if(!G || G.over && a.a !== 'face') return; const prev
     else if(a.a === 'face'){ if(t && canManage(t, pid) && (typeof a.f === 'number' ? a.f >= 0 && a.f < FACE_SRCS.length : a.f === 'me' && pid === MY_PID)) t.face = a.f; }
     else if(a.a === 'bolt'){ if(G.skillCd <= 0) thunder(+a.x, +a.y); }
     else if(a.a === 'ham'){ if(G.hamCd <= 0 && !G.ham && (typeof a.f === 'number' || pid === MY_PID)) startHammer(a.f); }
-    else if(a.a === 'wave'){ startWave(); } }
+    else if(a.a === 'wave'){ startWave(); }
+    else if(a.a === 'item'){ useItem(a.k, a.x, a.y); } }
   finally{ ACTOR = prevA; NET.rec = prevR; } hud(); }
 function act(a){ ac(); if(NET.guest){ netSendAct(a); SND.click(); return; } applyAct(a, MY_PID); }
 
 /* ================= HUD ================= */
 let msgT = 0; function msg(t, ms=2200){ if(NET.rec) NET.ev.push(['m',t,ms]); $('msg').innerHTML = t; clearTimeout(msgT); if(ms) msgT = setTimeout(() => $('msg').innerHTML = '', ms); }
-function hud(){ if(!G) return; if(NET.on) plBar(); $('hLives').textContent = Math.max(0, G.lives); $('hGold').textContent = G.gold; $('hWave').textContent = G.wave; $('hWaveMax').textContent = G.endless ? '∞' : G.maxWave;
+function hud(){ if(!G) return; if(NET.on) plBar(); effChips(); $('hLives').textContent = Math.max(0, G.lives); $('hGold').textContent = G.gold; $('hWave').textContent = G.wave; $('hWaveMax').textContent = G.endless ? '∞' : G.maxWave;
   const fb = $('feverBar'); fb.style.width = (G.feverT > 0 ? G.feverT/8*100 : G.fever) + '%'; $('feverChip').classList.toggle('on', G.feverT > 0); $('feverTxt').textContent = G.feverT > 0 ? `${Math.ceil(G.feverT)}초!` : `${Math.floor(G.fever)}%`;
   const wb = $('waveBtn'); if(!G.inWave){ const L = G.nextList || []; const cnt = {}; L.forEach(k => cnt[ET[k].ic] = (cnt[ET[k].ic] || 0) + 1);
     wb.innerHTML = `▶ 웨이브 ${G.wave + 1} 시작! <small style="font-size:12px;opacity:.9">${portalsFor(G.wave + 1) > G.portals.length ? '⚠️🌀포털 ' : ''}${Object.entries(cnt).map(([i, n]) => i + n).join(' ')}</small>`; wb.disabled = false; wb.classList.toggle('on', true); }
   else { wb.classList.remove('on'); wb.textContent = G.spawnQ.length ? '🌊 몬스터 오는 중…' : `⏩ 다음 웨이브 빨리!`; wb.disabled = !!G.spawnQ.length; if(!G.spawnQ.length && !G.nextList) G.nextList = waveList(G.wave + 1); }
   const hb = $('hamBtn'); hb.disabled = G.hamCd > 0 || !!G.ham; hb.textContent = G.hamCd > 0 ? `🔨 ${Math.ceil(G.hamCd)}초` : '🔨 친구 망치'; hb.classList.toggle('ready', G.hamCd <= 0 && !G.ham && G.enemies.length > 0);
   const sb = $('skillBtn'); sb.disabled = G.skillCd > 0; sb.textContent = G.skillCd > 0 ? `⚡ ${Math.ceil(G.skillCd)}초` : '⚡ 국왕의 번개'; sb.classList.toggle('on', G.skillMode);
-  if(!$('panel').classList.contains('hidden') && G.sel === null){ $('panel').querySelectorAll('.opt').forEach(b => b.disabled = !unlocked(b.dataset.k) || G.gold < costOf(b.dataset.k)); }
+  if(!$('panel').classList.contains('hidden') && G.sel === null){ $('panel').querySelectorAll('.opt[data-k]').forEach(b => b.disabled = !unlocked(b.dataset.k) || G.gold < costOf(b.dataset.k)); $('panel').querySelectorAll('.opt[data-it]').forEach(b => b.disabled = G.gold < itemCost(ITEMS.find(o => o.k === b.dataset.it))); }
   else if(G.sel){ const up = $('pUp'); if(up) up.disabled = G.gold < upCost(G.sel); } }
 
 let last = performance.now(), hudT = 0;
@@ -815,14 +883,15 @@ const GROUND = [
   {id:'water', n:'연못', c1:'#5ab4ec', c2:'#4ea9e3', cost:2}, {id:'sand', n:'모래', c1:'#f3e3a6', c2:'#ecd98f', cost:1}, {id:'flower', n:'꽃밭', c1:'#a5e48a', c2:'#9adb7e', cost:2} ];
 const SKINS = {
   castle:{n:'🏰 성', list:[{id:'basic',n:'기본 성',ic:'🏰',cost:0},{id:'east',n:'동양 성',ic:'🏯',cost:80},{id:'palace',n:'궁전',ic:'🕌',cost:100},{id:'temple',n:'신전',ic:'🏛️',cost:100},
-    {id:'candy',n:'사탕 성',ic:'🏰',f:'hue-rotate(290deg) saturate(1.8) brightness(1.1)',cost:120},{id:'ice',n:'얼음 성',ic:'🏰',f:'hue-rotate(175deg) saturate(1.4) brightness(1.15)',cost:120},{id:'gold',n:'황금 성',ic:'🏰',f:'sepia(1) saturate(3.5) brightness(1.05)',cost:200}]},
-  hat:{n:'👑 국왕 모자', list:[{id:'crown',n:'금관',ic:'👑',cost:0},{id:'top',n:'신사 모자',ic:'🎩',cost:40},{id:'ribbon',n:'리본',ic:'🎀',cost:40},{id:'cap',n:'야구 모자',ic:'🧢',cost:40},{id:'straw',n:'밀짚모자',ic:'👒',cost:50},{id:'grad',n:'학사모',ic:'🎓',cost:60}]},
+    {id:'candy',n:'사탕 성',ic:'🏰',f:'hue-rotate(290deg) saturate(1.8) brightness(1.1)',cost:120},{id:'ice',n:'얼음 성',ic:'🏰',f:'hue-rotate(175deg) saturate(1.4) brightness(1.15)',cost:120},{id:'gold',n:'황금 성',ic:'🏰',f:'sepia(1) saturate(3.5) brightness(1.05)',cost:200},{id:'circus',n:'서커스 성',ic:'🎪',cost:120},{id:'tokyo',n:'높은 탑',ic:'🗼',cost:150},{id:'night',n:'밤의 성',ic:'🏰',f:'hue-rotate(220deg) brightness(.7) saturate(1.6)',cost:150}]},
+  hat:{n:'👑 국왕 모자', list:[{id:'crown',n:'금관',ic:'👑',cost:0},{id:'top',n:'신사 모자',ic:'🎩',cost:40},{id:'ribbon',n:'리본',ic:'🎀',cost:40},{id:'cap',n:'야구 모자',ic:'🧢',cost:40},{id:'straw',n:'밀짚모자',ic:'👒',cost:50},{id:'grad',n:'학사모',ic:'🎓',cost:60},{id:'pump',n:'호박 모자',ic:'🎃',cost:60},{id:'helm',n:'용사 투구',ic:'🪖',cost:70},{id:'santa',n:'산타 모자',ic:'🎅',cost:90},{id:'magic',n:'마법사',ic:'🧙',cost:90}]},
   dog:{n:'🐕 사냥개 털', list:[{id:'brown',n:'갈색',body:'#b07a45',ear:'#7a4a22',cost:0},{id:'black',n:'까망',body:'#3d3d3d',ear:'#1f1f1f',cost:50},{id:'white',n:'하양',body:'#f4f1ea',ear:'#d8c3a5',cost:50},
     {id:'gold',n:'황금',body:'#f4c430',ear:'#c99a10',cost:80},{id:'pink',n:'분홍',body:'#ff9ec7',ear:'#e86aa6',cost:80},{id:'tiger',n:'호랑이',body:'#f39c33',ear:'#4a2c12',stripe:true,cost:120}]},
   cannon:{n:'💣 대포', list:[{id:'iron',n:'무쇠',barrel:'#2d2f36',base:'#8b8f99',cost:0},{id:'gold',n:'황금',barrel:'#b8902a',base:'#f2d16b',cost:100},{id:'candy',n:'사탕',barrel:'#ff5fa2',base:'#ffd1e6',cost:80},
     {id:'army',n:'탱크',barrel:'#3f5a30',base:'#a3b18a',cost:80},{id:'ice',n:'얼음',barrel:'#3d8fd1',base:'#d6efff',cost:80}]},
   tower:{n:'🏹 궁수 탑', list:[{id:'wood',n:'나무',a:'#9c6b3c',b:'#7a5230',cost:0},{id:'stone',n:'돌',a:'#9aa0aa',b:'#6f7580',cost:60},{id:'gold',n:'황금',a:'#e6c35c',b:'#b8962e',cost:100},{id:'candy',n:'사탕',a:'#ff9ec7',b:'#e86aa6',cost:80}]},
-  sky:{n:'🌤️ 날씨', list:[{id:'day',n:'맑은 낮',ic:'☀️',cost:0},{id:'sunset',n:'노을',ic:'🌇',ov:'rgba(255,110,50,.2)',cost:60},{id:'night',n:'반짝 밤',ic:'🌙',ov:'rgba(15,20,80,.42)',stars:true,cost:90},{id:'snow',n:'눈 오는 날',ic:'❄️',ov:'rgba(220,235,255,.18)',snow:true,cost:90}]} };
+  sky:{n:'🌤️ 날씨', list:[{id:'day',n:'맑은 낮',ic:'☀️',cost:0},{id:'sunset',n:'노을',ic:'🌇',ov:'rgba(255,110,50,.2)',cost:60},{id:'night',n:'반짝 밤',ic:'🌙',ov:'rgba(15,20,80,.42)',stars:true,cost:90},{id:'snow',n:'눈 오는 날',ic:'❄️',ov:'rgba(220,235,255,.18)',snow:true,cost:90},{id:'sakura',n:'벚꽃 날',ic:'🌸',ov:'rgba(255,200,230,.12)',petal:true,cost:100},{id:'rainbow',n:'무지개',ic:'🌈',ov:'rgba(255,245,255,.06)',rainbow:true,cost:120},{id:'aurora',n:'오로라 밤',ic:'🌌',ov:'rgba(10,30,60,.38)',stars:true,aurora:true,cost:150}]},
+  kfx:{n:'💥 처치 이펙트', list:[{id:'spark',n:'반짝반짝',ic:'✨',cost:0},{id:'heart',n:'하트 뿅',ic:'💖',e:['💖','💗','💕'],cost:50},{id:'star',n:'별똥별',ic:'⭐',e:['⭐','🌟','✨'],cost:60},{id:'candy',n:'사탕 팡',ic:'🍬',e:['🍬','🍭','🍩'],cost:70},{id:'flower',n:'꽃잎',ic:'🌸',e:['🌸','🌼','🌷'],cost:70},{id:'money',n:'돈벼락',ic:'💸',e:['💸','🪙','💰'],cost:90},{id:'ghost',n:'영혼 탈출',ic:'👻',e:['👻'],rise:true,cost:90},{id:'fire',n:'불꽃놀이',ic:'🎆',e:['🎆','🎇','✨'],cost:130},{id:'poop',n:'똥 폭탄',ic:'💩',e:['💩','💨'],cost:100}]} };
 function freshK(){ const own = {}, sk = {}; for(const k in SKINS){ own[k] = [SKINS[k].list[0].id]; sk[k] = SKINS[k].list[0].id; }
   const g = Array(VGW*VGH).fill('grass'), it = Array(VGW*VGH).fill(null);
   for(let c = 0; c < VGW; c++) g[4*VGW + c] = 'path'; for(let r = 4; r < VGH; r++) g[r*VGW + 5] = 'path';
@@ -844,6 +913,9 @@ function drawCastleSkin(x, y, s){ const S = skin('castle'); ctx.save(); if(S.f) 
 let skyFlakes = Array.from({length:60}, () => ({x:Math.random(), y:Math.random(), s:rnd(.5,1.2)}));
 function drawSky(c, W, H, t){ const S = skin('sky'); if(!S.ov) return; c.fillStyle = S.ov; c.fillRect(0, 0, W, H);
   if(S.stars){ skyFlakes.forEach((f,i) => { c.globalAlpha = .4 + .6*Math.abs(Math.sin(t*2 + i)); c.fillStyle = '#fffbd0'; c.beginPath(); c.arc(f.x*W, f.y*H*.9, 1.5*f.s, 0, 7); c.fill(); }); c.globalAlpha = 1; }
+  if(S.petal){ skyFlakes.forEach((f, i) => { const y = ((f.y + t*.04*f.s) % 1)*H, x = (f.x*W + Math.sin(t*1.5 + f.y*10)*20); c.save(); c.translate(x, y); c.rotate(t + i); c.fillStyle = i % 2 ? '#ffc2dc' : '#ffe0ee'; c.globalAlpha = .9; c.beginPath(); c.ellipse(0, 0, 4*f.s, 2.4*f.s, 0, 0, 7); c.fill(); c.restore(); }); }
+  if(S.rainbow){ c.save(); c.globalAlpha = .28; ['#ff6b6b','#ffa94d','#ffe066','#69db7c','#4dabf7','#9775fa'].forEach((col, i) => { c.strokeStyle = col; c.lineWidth = 9; c.beginPath(); c.arc(W*.18, H*.95, H*.7 - i*9, Math.PI*1.08, Math.PI*1.75); c.stroke(); }); c.restore(); }
+  if(S.aurora){ c.save(); for(let i = 0; i < 3; i++){ const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(80,255,180,0)'); g.addColorStop(.5, `rgba(${i ? 120 : 80},255,${180 + i*30},.18)`); g.addColorStop(1, 'rgba(80,255,180,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(0, H*.08 + i*20); for(let x = 0; x <= W; x += 40) c.lineTo(x, H*.12 + i*22 + Math.sin(t*.8 + x*.01 + i)*18); c.lineTo(W, H*.02); c.lineTo(0, H*.02); c.fill(); } c.restore(); }
   if(S.snow){ c.fillStyle = '#fff'; skyFlakes.forEach(f => { const y = ((f.y + t*.05*f.s) % 1)*H, x = (f.x*W + Math.sin(t + f.y*10)*12); c.globalAlpha = .85; c.beginPath(); c.arc(x, y, 2.5*f.s, 0, 7); c.fill(); }); c.globalAlpha = 1; } }
 
 /* --- 마을 화면 --- */
@@ -1025,7 +1097,7 @@ function netHostTick(dt){ NET.lobbyT = (NET.lobbyT || 0) - dt; NET.snapT = (NET.
   if(NET.openT <= 0){ NET.openT = 15; publishOpen(); }
   if(NET.started && G && NET.snapT <= 0){ NET.snapT = .15; pubMain(NB + 'r/' + NET.code + '/h', mkSnap()); } }
 function mkSnap(){ const r2 = v => Math.round((v || 0)*100)/100, r1 = v => Math.round((v || 0)*10)/10, fx = [];
-  G.fx.forEach(f => { if(f._x || f.kind === 'p') return; f._x = 1; const o = Object.assign({}, f); delete o._x; fx.push(o); });
+  G.fx.forEach(f => { if(f._x || f.kind === 'p' || f._l) return; f._x = 1; const o = Object.assign({}, f); delete o._x; fx.push(o); });
   const pc = {}; for(const p in G.pcd) pc[p] = [r1(G.pcd[p].s), r1(G.pcd[p].h)];
   return {type:'snap', n:(NET.seq = (NET.seq || 0) + 1), g:G.gid, t:r2(G.t), w:G.wave, mw:G.maxWave, en:G.endless ? 1 : 0, l:G.lives, iq:G.inWave ? 1 : 0, sq:G.spawnQ.length, nl:G.nextList, fv:Math.round(G.fever), ft:r1(G.feverT), k:G.kills,
     o:G.over ? (G.won ? 1 : 2) : 0, sp:G.speed, pa:G.paused ? 1 : 0, cs:r1(G.castleShake), sk:r1(G.shakeT), pg:G.pg, pc, pl:G.pl,
@@ -1034,7 +1106,7 @@ function mkSnap(){ const r2 = v => Math.round((v || 0)*100)/100, r1 = v => Math.
     E:G.enemies.map(e => [e.id, ETK.indexOf(e.type), r2(e.x), r2(e.y), Math.round(e.hp), Math.round(e.maxHp), e.flash > 0 ? 1 : 0, e.slow > 0 ? 1 : 0, e.burn > 0 ? 1 : 0, e.phaseT > 0 ? 1 : 0, r1(e.bub)]),
     H:G.hounds.map(h => [h.t.id, r2(h.x), r2(h.y), Math.round(h.hp), Math.round(h.maxHp), h.dead > 0 ? 1 : 0, h.dir || 1, h.moving ? 1 : 0, h.biteT > 0 ? 1 : 0]),
     S:G.shots.map(s => [SHK.indexOf(s.kind), r2(s.x), r2(s.y), r2(s.ang), s.face === 'me' ? 0 : (s.face || 0), r2(s.k)]),
-    fx, hm:G.ham ? Object.assign({}, G.ham, {f:G.ham.f === 'me' ? 0 : G.ham.f}) : null, ev:NET.ev.splice(0, 60)}; }
+    eff:G.eff, dr:G.drag ? {pi:G.drag.pi, s:Math.round(G.drag.s*100)/100, t:G.drag.t} : null, mt:(G.meteors || []).map(m => [m.x, m.y, m.t, m.hit ? 1 : 0]), fx, hm:G.ham ? Object.assign({}, G.ham, {f:G.ham.f === 'me' ? 0 : G.ham.f}) : null, ev:NET.ev.splice(0, 60)}; }
 
 /* ===== 손님 ===== */
 function joinRoom(code){ ac(); code = String(code || '').trim(); if(!/^\d{4}$/.test(code)){ msg('방 번호 4자리를 써 주세요', 1800); SND.no(); return; }
@@ -1055,13 +1127,15 @@ function guestStart(st){ NET.started = true; $('ov').classList.add('hidden'); cl
   SET.map = st.map; SET.king = st.king; SET.name = st.kname; NET.kimg = null; if(st.kimg){ NET.kimg = new Image(); NET.kimg.src = st.kimg; } else if(st.king === 'me') SET.king = 0;
   buildMap(st.map); NET.lastN = -1;
   G = {B:st.B || kBonus(), coinsEarned:0, lives:20, wave:0, maxWave:20, towers:[], enemies:[], shots:[], fx:[], hounds:[], spawnQ:[], spawnT:0, inWave:false, speed:1, paused:false, sel:null, portals:[], ham:null, shakeT:0, skillMode:false, nextFace:0, over:false, endless:false, kills:0, castleShake:0, t:0,
-    fever:0, feverT:0, moving:null, spawnN:0, nextList:null, pl:NET.players.slice(), pg:{}, pcd:{}, gid:st.gid, tid:1};
+    fever:0, feverT:0, moving:null, spawnN:0, nextList:null, pl:NET.players.slice(), pg:{}, pcd:{}, gid:st.gid, tid:1, eff:freshEff(), drag:null, itemMode:null};
   actorProps(G); ['top','bottom'].forEach(id => $(id).classList.remove('hidden')); ['spdBtn','pauseBtn'].forEach(id => $(id).classList.add('hidden')); resize(); hud(); plBar();
   msg(`👫 ${esc(SET.name)}에서 친구들과 함께 지켜요! 풀밭을 눌러 친구를 배치해요`, 3200); say('같이 성을 지키자!'); }
 function applySnap(S){ G.t = S.t; G.wave = S.w; G.maxWave = S.mw; G.endless = !!S.en; G.lives = S.l; G.inWave = !!S.iq; G.spawnQ = new Array(S.sq || 0); G.nextList = S.nl; G.fever = S.fv; G.feverT = S.ft; G.kills = S.k; G.speed = S.sp; G.paused = !!S.pa;
   G.castleShake = Math.max(G.castleShake, S.cs || 0); G.shakeT = Math.max(G.shakeT, S.sk || 0); G.pg = S.pg || {}; G.pcd = {}; for(const p in S.pc || {}) G.pcd[p] = {s:S.pc[p][0], h:S.pc[p][1]}; if(S.pl) G.pl = S.pl;
   G.portals = (S.po || []).map(([pi, s, born, flash]) => ({pi, s, born, flash}));
-  const EM = new Map(G.enemies.map(e => [e.id, e])); G.enemies = (S.E || []).map(r => { let e = EM.get(r[0]); if(!e){ e = {id:r[0], x:r[2], y:r[3]}; }
+  const EM = new Map(G.enemies.map(e => [e.id, e])), newIds = new Set((S.E || []).map(r => r[0])), [ccx, ccy] = castleTile();
+  G.enemies.forEach(e => { if(!newIds.has(e.id) && Math.hypot(e.x - ccx - .5, e.y - ccy - .5) > 1.2){ parts(e.x, e.y, 6, ['#ffd23f','#fff','#a3e635']); killFx(e.x, e.y); } });
+  G.enemies = (S.E || []).map(r => { let e = EM.get(r[0]); if(!e){ e = {id:r[0], x:r[2], y:r[3]}; }
     e.type = ETK[r[1]] || 'slime'; e.tx = r[2]; e.ty = r[3]; if(Math.hypot(e.tx - e.x, e.ty - e.y) > 2.5){ e.x = e.tx; e.y = e.ty; } e.hp = r[4]; e.maxHp = r[5]; e.flash = r[6] ? .05 : 0; e.slow = r[7]; e.burn = r[8]; e.phaseT = r[9]; e.bub = r[10]; return e; });
   const EM2 = new Map(G.enemies.map(e => [e.id, e])), TM = new Map(G.towers.map(t => [t.id, t])), selLv = G.sel ? G.sel.lv : null, selFace = G.sel ? G.sel.face : null;
   G.towers = (S.T || []).map(r => { let t = TM.get(r[0]) || {id:r[0]}; Object.assign(t, {type:TTK[r[1]], c:r[2], r:r[3], lv:r[4], face:r[5], owner:r[6], ang:r[7], recoil:r[8], hp:r[9], maxHp:r[10], dead:r[11], stun:r[12], heat:r[13], lz:r[14] >= 0 ? EM2.get(r[14]) || null : null, buff:r[15], glow:r[16], cd:r[17], zapT:r[18], burnT:r[19], beat:r[20], fightT:r[21], spent:t.spent || TT[TTK[r[1]]].cost}); return t; });
@@ -1070,6 +1144,7 @@ function applySnap(S){ G.t = S.t; G.wave = S.w; G.maxWave = S.mw; G.endless = !!
   const TM2 = new Map(G.towers.map(t => [t.id, t])), HM = {}; G.hounds.forEach(h => { (HM[h.t.id] = HM[h.t.id] || []).push(h); }); const used = {};
   G.hounds = (S.H || []).map(r => { const t = TM2.get(r[0]); if(!t) return null; const i = used[r[0]] = (used[r[0]] || 0) + 1; let h = (HM[r[0]] || [])[i - 1] || {x:r[1], y:r[2]};
     Object.assign(h, {t, tx:r[1], ty:r[2], hp:r[3], maxHp:r[4], dead:r[5], dir:r[6], moving:!!r[7], biteT:r[8] ? .1 : 0}); return h; }).filter(Boolean);
+  if(S.eff) G.eff = S.eff; G.drag = S.dr || null; G.meteors = (S.mt || []).map(([x, y, t, h]) => ({x, y, t, hit:!!h}));
   G.shots = (S.S || []).map(r => ({kind:SHK[r[0]], x:r[1], y:r[2], ang:r[3], face:r[4], k:r[5]}));
   (S.fx || []).forEach(f => { G.fx.push(f); if(f.kind === 'boom') parts(f.x, f.y, 6, ['#ff9f1c','#ffd23f','#fff']); });
   if(S.hm){ if(!G.ham || G.ham.by !== S.hm.by || Math.abs(G.ham.t - S.hm.t) > .4) G.ham = S.hm; else G.ham.hit = S.hm.hit; } else G.ham = null;
@@ -1079,7 +1154,7 @@ function applySnap(S){ G.t = S.t; G.wave = S.w; G.maxWave = S.mw; G.endless = !!
 function guestTick(dt){ G.t += dt; G.shakeT = Math.max(0, G.shakeT - dt); G.castleShake = Math.max(0, G.castleShake - dt); const k = Math.min(1, dt*9);
   G.enemies.forEach(e => { e.x += (e.tx - e.x)*k; e.y += (e.ty - e.y)*k; }); G.hounds.forEach(h => { h.x += (h.tx - h.x)*k; h.y += (h.ty - h.y)*k; });
   for(const p in G.pcd){ const c = G.pcd[p]; c.s = Math.max(0, c.s - dt); c.h = Math.max(0, c.h - dt); } if(G.feverT > 0) G.feverT = Math.max(0, G.feverT - dt);
-  G.fx.forEach(f => f.t += dt); G.fx = G.fx.filter(f => f.t < f.d); if(G.ham) G.ham.t += dt; }
+  G.fx.forEach(f => f.t += dt); G.fx = G.fx.filter(f => f.t < f.d); if(G.ham) G.ham.t += dt; if(G.eff) tickEff(dt, false); (G.meteors || []).forEach(m => m.t += dt); }
 function guestEnd(won){ closePanel(); const ov = $('ov'); ov.classList.remove('hidden');
   ov.innerHTML = `<div class="pop"><div class="hd">${won ? '👑 다 같이 왕국을 지켜냈어요!' : '😢 성이 무너졌어요…'}</div><div style="font-size:70px;margin:6px 0">${won ? '🏰' : '🏚️'}</div>
     <div style="font-weight:800;line-height:1.8">🌊 웨이브 ${G.wave} · 👾 물리친 몬스터 ${G.kills}마리<br>🪙 이번 판에 모은 왕국 코인: <b>${G.coinsEarned}</b> (모두 ${K.coins})</div>
