@@ -42,6 +42,18 @@
   .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .duo .res img{height:clamp(110px,22vh,170px)}
   .crown{font-size:42px;height:46px}
+  .in{border:0;border-radius:14px;padding:10px 12px;font-family:inherit;font-size:20px;width:150px;text-align:center}
+  .rooms{display:grid;gap:8px;margin:10px auto;max-width:520px}
+  .room{display:flex;align-items:center;gap:10px;border:0;border-radius:16px;padding:10px 14px;font-family:inherit;font-size:17px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;text-align:left}
+  .room b{color:#ffe066}.room small{display:block;opacity:.8;font-size:13px}
+  .plist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+  .pl{width:92px;background:rgba(255,255,255,.1);border-radius:16px;padding:6px 4px;font-size:14px}
+  .pl img{height:64px}.pl.me{box-shadow:0 0 0 3px #ffe066}
+  .pl.empty{display:flex;align-items:center;justify-content:center;height:100px;border:2px dashed rgba(255,255,255,.25);background:none;font-size:26px;opacity:.5}
+  .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-width:560px;margin:6px auto}
+  .rk{display:grid;grid-template-columns:44px 64px 1fr auto;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:16px;padding:6px 12px;margin:6px auto;max-width:520px;text-align:left;font-size:18px}
+  .rk img{height:60px}.rk .n{font-size:28px}.rk.me{box-shadow:0 0 0 3px #ffe066}
+  .net{font-size:13px;opacity:.8;margin-top:6px}
 </style>
 </head>
 <body>
@@ -72,6 +84,30 @@ const SONGS = [
    mel:[[60,.5],[63,.5],[65,1],[67,.5],[65,.5],[63,1],[60,.5],[60,.5],[70,1],[67,1],[65,.5],[67,.5],[63,1],[60,2],
         [72,.5],[70,.5],[67,1],[70,.5],[72,.5],[75,1],[72,.5],[70,.5],[67,.5],[65,.5],[63,1],[65,.5],[63,.5],[60,1],[67,2]],
    bass:[36,36,41,43,36,36,41,43]},
+  {id:'twinkle', name:'작은 별', ic:'⭐', bpm:126, beatsPerBar:4, loops:3,
+   mel:[[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],
+        [67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],
+        [60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2]],
+   bass:[48,53,53,55,48,53,48,55,48,53,53,55]},
+  {id:'ode', name:'환희의 송가 (베토벤)', ic:'🎻', bpm:132, beatsPerBar:4, loops:2,
+   mel:[[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[64,1.5],[62,.5],[62,2],
+        [64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[62,1.5],[60,.5],[60,2],
+        [62,1],[62,1],[64,1],[60,1],[62,1],[64,.5],[65,.5],[64,1],[60,1],[62,1],[64,.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[55,2],
+        [64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[62,1.5],[60,.5],[60,2]],
+   bass:[48,43,48,43,48,43,48,48,43,48,43,43,48,43,48,48]},
+  {id:'deck', name:'펄럭이는 홀 (Deck the Halls)', ic:'🎀', bpm:144, beatsPerBar:4, loops:3,
+   mel:[[67,1.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[64,1],[60,1],[62,.5],[64,.5],[65,.5],[62,.5],[64,1.5],[62,.5],[60,1],[59,1],[60,2],
+        [67,1.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[64,1],[60,1],[62,.5],[64,.5],[65,.5],[62,.5],[64,1.5],[62,.5],[60,1],[59,1],[60,2]],
+   bass:[48,48,43,48,48,48,43,48]},
+  {id:'london', name:'런던 다리', ic:'🌉', bpm:150, beatsPerBar:4, loops:4,
+   mel:[[67,1.5],[69,.5],[67,1],[65,1],[64,1],[65,1],[67,2],[62,1],[64,1],[65,2],[64,1],[65,1],[67,2],
+        [67,1.5],[69,.5],[67,1],[65,1],[64,1],[65,1],[67,2],[62,2],[67,2],[64,1],[60,3]],
+   bass:[48,48,43,48,48,48,43,48]},
+  {id:'disco', name:'바나나 디스코 (오리지널)', ic:'🪩', bpm:128, beatsPerBar:4, loops:4,
+   mel:[[72,.5],[72,.5],[74,.5],[76,.5],[79,1],[76,.5],[74,.5],[72,1],[69,1],[67,2],
+        [69,.5],[72,.5],[74,.5],[76,.5],[74,1],[72,.5],[69,.5],[72,2],[79,.5],[81,.5],[79,1],
+        [76,.5],[76,.5],[79,.5],[76,.5],[74,1],[72,1],[74,.5],[76,.5],[74,.5],[72,.5],[69,1],[67,1],[72,4]],
+   bass:[48,45,41,43,48,45,41,43]},
 ];
 const DIFF = [{id:0, n:'🐣 쉬움', travel:1.9, gap:1.5, fill:false}, {id:1, n:'🐥 보통', travel:1.45, gap:.5, fill:false}, {id:2, n:'🔥 어려움', travel:1.1, gap:.5, fill:true}];
 
@@ -134,9 +170,9 @@ const snow = Array.from({length:70}, () => ({x:Math.random(), y:Math.random(), s
 
 function newPlayer(ch, i){ return {ch, i, score:0, combo:0, maxCombo:0, cnt:{p:0, g:0, o:0, m:0}, pose:POSE.idle, poseT:0, flash:0, judge:'', judgeT:0, fever:false, feverT:0, hitFx:[], laneFlash:[0,0,0,0], notes:[], bounce:0}; }
 function startGame(){ ac(); const song = SONGS[SONG], diff = DIFF[DIF], ev = buildSong(song, diff);
-  const P = MODE === 2 ? [newPlayer('a', 0), newPlayer('b', 1)] : [newPlayer(CHAR, 0)];
+  const P = MODE === 2 && !NET.on ? [newPlayer('a', 0), newPlayer('b', 1)] : [newPlayer(CHAR, 0)];
   P.forEach(p => p.notes = ev.notes.map(n => ({...n, hit:false, miss:false})));
-  G = {song, diff, ev, P, t0:AC.currentTime + 3.2, paused:false, over:false, fx:[], lastBeat:-1, total:ev.notes.length};
+  G = {net:NET.on, song, diff, ev, P, t0:AC.currentTime + 3.2, paused:false, over:false, fx:[], lastBeat:-1, total:ev.notes.length};
   $('menu').classList.add('hidden'); $('tb').classList.remove('hidden');
   [3, 2, 1].forEach((n, i) => setTimeout(() => G && SFX.count(false), i*1000 + 200)); setTimeout(() => G && SFX.count(true), 3200);
   startMusic(song, ev, G.t0); }
@@ -160,7 +196,7 @@ function missNote(p, n){ n.miss = true; p.cnt.m++; if(p.combo >= 10) fxText(p, '
 /* ================= 입력 ================= */
 const K1 = {KeyA:0, KeyS:1, KeyW:2, KeyD:3}, K2 = {ArrowLeft:0, ArrowDown:1, ArrowUp:2, ArrowRight:3}, KX = {KeyD:0, KeyF:1, KeyJ:2, KeyK:3};
 addEventListener('keydown', e => { if(e.repeat) return;
-  if(!G){ if(e.code === 'Enter' && !$('menu').classList.contains('hidden') && $('goB')) $('goB').click(); return; }
+  if(!G){ if(NET.on) return; if(e.code === 'Enter' && !$('menu').classList.contains('hidden') && $('goB')) $('goB').click(); return; }
   if(e.code === 'Escape' || e.code === 'KeyP'){ togglePause(); return; }
   if(MODE === 2){ if(e.code in K1){ press(0, K1[e.code]); e.preventDefault(); } else if(e.code in K2){ press(1, K2[e.code]); e.preventDefault(); } }
   else { const l = e.code in K2 ? K2[e.code] : e.code in K1 ? K1[e.code] : e.code in KX ? KX[e.code] : -1; if(l >= 0){ press(0, l); e.preventDefault(); } } });
@@ -188,6 +224,7 @@ function draw(dt){ ctx.clearRect(0, 0, W, H);
   // 노트 판정 지나감
   G.P.forEach(p => { if(!G.paused) p.notes.forEach(n => { if(!n.hit && !n.miss && t - n.t > WIN.o) missNote(p, n); }); });
   G.P.forEach((p, pi) => drawPlayer(p, pi, t, dt, beatPh));
+  if(G.net) drawBoard(t, dt);
   if(G.P.length === 2){ ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(W/2 - 1.5, 0, 3, H); }
   // 효과
   G.fx.forEach(f => { f.t += G.paused ? 0 : dt; const L = layout(f.p), k = f.t/f.d;
@@ -241,14 +278,14 @@ requestAnimationFrame(frame);
 
 /* ================= 멈춤 · 끝 ================= */
 let pauseAt = 0;
-function togglePause(){ if(!G || G.over) return; G.paused = !G.paused; if(G.paused){ pauseAt = AC.currentTime; AC.suspend(); } else { AC.resume(); } $('pauseB').textContent = G.paused ? '▶' : '⏸'; }
+function togglePause(){ if(!G || G.over || G.net) return; G.paused = !G.paused; if(G.paused){ pauseAt = AC.currentTime; AC.suspend(); } else { AC.resume(); } $('pauseB').textContent = G.paused ? '▶' : '⏸'; }
 $('pauseB').onclick = togglePause; cv.addEventListener('pointerdown', () => { if(G && G.paused) togglePause(); });
 $('muteB').textContent = muted ? '🔇' : '🔊';
 $('muteB').onclick = () => { muted = !muted; store.set('mute', muted); $('muteB').textContent = muted ? '🔇' : '🔊'; if(master) master.gain.value = muted ? 0 : .9; };
 document.addEventListener('visibilitychange', () => { if(document.hidden && G && !G.paused && !G.over) togglePause(); });
 function rankOf(p){ const acc = (p.cnt.p + p.cnt.g*.7 + p.cnt.o*.4)/Math.max(1, G.total); return acc >= .95 ? 'S' : acc >= .85 ? 'A' : acc >= .7 ? 'B' : acc >= .5 ? 'C' : 'D'; }
 const RC = {S:'#ffd43b', A:'#ff8cc6', B:'#74c0fc', C:'#b2f2bb', D:'#ced4da'};
-function finish(){ G.over = true; stopMusic(); $('tb').classList.add('hidden'); const key = `${SONGS[SONG].id}_${DIF}`, P = G.P;
+function finish(){ G.over = true; stopMusic(); $('tb').classList.add('hidden'); if(G.net){ netFinish(); return; } const key = `${SONGS[SONG].id}_${DIF}`, P = G.P;
   [523,659,784,1047,1319].forEach((f, i) => osc(f, AC.currentTime + i*.1, .2, 'triangle', .07));
   let html;
   if(P.length === 1){ const p = P[0], rk = rankOf(p), best = store.get('best_' + key, 0), nb = p.score > best; if(nb) store.set('best_' + key, p.score);
@@ -270,7 +307,7 @@ function finish(){ G.over = true; stopMusic(); $('tb').classList.add('hidden'); 
 function menu(){ stopMusic(); const best = store.get(`best_${SONGS[SONG].id}_${DIF}`, 0);
   $('menu').innerHTML = `<div class="box"><h1>🎅 산타 원숭이<br>댄스 배틀 <small>화살표가 선에 닿을 때 콩! 눌러서 춤추게 해요</small></h1>
     <div class="cast"><img src="${FR.a[1]}" alt=""><img src="${FR.b[2]}" alt=""></div>
-    <div class="lbl">👫 몇 명이 할까요?</div><div class="row" id="mSel"><button class="ch" data-m="1">🙋 혼자 하기</button><button class="ch" data-m="2">⚔️ 둘이 대결 <small>한 화면 반반</small></button></div>
+    <div class="lbl">👫 몇 명이 할까요?</div><div class="row" id="mSel"><button class="ch" data-m="1">🙋 혼자 하기</button><button class="ch" data-m="2">⚔️ 둘이 대결 <small>한 화면 반반</small></button><button class="ch" id="onB" style="background:linear-gradient(#4dabf7,#1c7ed6);box-shadow:0 4px 0 #1864ab">🌐 여럿이 온라인 <small>태블릿 여러 대 · 최대 8명</small></button></div>
     <div id="cWrap" ${MODE === 2 ? 'class="hidden"' : ''}><div class="lbl">🐵 원숭이 고르기</div><div class="row" id="cSel">${['a','b'].map(c => `<button class="ch" data-c="${c}"><img src="${FR[c][c === 'a' ? 3 : 8]}" alt="">${NAMES[c]}</button>`).join('')}</div></div>
     <div class="lbl">🎵 노래</div><div class="row" id="sSel">${SONGS.map((s, i) => `<button class="ch" data-s="${i}">${s.ic} ${s.name}</button>`).join('')}</div>
     <div class="lbl">⚡ 난이도</div><div class="row" id="dSel">${DIFF.map((d, i) => `<button class="ch" data-d="${i}">${d.n}</button>`).join('')}</div>
@@ -287,8 +324,146 @@ function menu(){ stopMusic(); const best = store.get(`best_${SONGS[SONG].id}_${D
   $('menu').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { SFX.click(); CHAR = b.dataset.c; store.set('char', CHAR); mark(); });
   $('menu').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { SFX.click(); SONG = +b.dataset.s; store.set('song', SONG); menu(); });
   $('menu').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { SFX.click(); DIF = +b.dataset.d; store.set('dif', DIF); menu(); });
-  $('goB').onclick = () => { SFX.click(); startGame(); };
+  $('goB').onclick = () => { SFX.click(); startGame(); }; $('onB').onclick = () => { SFX.click(); netHome(); };
   $('menu').classList.remove('hidden'); $('tb').classList.add('hidden'); }
+/* ================= 🌐 여럿이 온라인 (MQTT 서버) ================= */
+function mqttConnect(url, onPub){ return new Promise((res, rej) => {
+  let ws; try{ ws = new WebSocket(url, ['mqtt']); }catch(e){ rej('ws'); return; }
+  ws.binaryType = 'arraybuffer'; const enc = new TextEncoder(), dec = new TextDecoder(); let buf = new Uint8Array(0), pid = 1, ok = false, ping = null;
+  const to = setTimeout(() => { if(!ok){ rej('timeout'); try{ ws.close(); }catch(e){} } }, 8000);
+  const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+  const pkt = (h, body) => { const len = []; let n = body.length; do{ let d = n % 128; n = Math.floor(n/128); if(n > 0) d |= 128; len.push(d); }while(n > 0); const u = new Uint8Array(1 + len.length + body.length); u[0] = h; u.set(len, 1); u.set(body, 1 + len.length); return u; };
+  const send = u8 => { try{ if(ws.readyState === 1){ ws.send(u8); return true; } }catch(e){} return false; };
+  const api = {sub(t){ const id = pid++; send(pkt(0x82, [id >> 8, id & 255, ...str(t), 0])); },
+    unsub(t){ const id = pid++; send(pkt(0xA2, [id >> 8, id & 255, ...str(t)])); },
+    pub(t, o, ret){ const p = enc.encode(JSON.stringify(o)), b = str(t), body = new Uint8Array(b.length + p.length); body.set(b); body.set(p, b.length); return send(pkt(ret ? 0x31 : 0x30, body)); },
+    alive(){ return ws.readyState === 1; }, close(){ clearInterval(ping); try{ ws.close(); }catch(e){} }, onclose:null};
+  ws.onopen = () => send(pkt(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str('td' + Math.random().toString(36).slice(2, 12))]));
+  ws.onmessage = e => { const d = new Uint8Array(e.data), nb = new Uint8Array(buf.length + d.length); nb.set(buf); nb.set(d, buf.length); buf = nb;
+    while(buf.length >= 2){ let mul = 1, len = 0, i = 1, b; do{ if(i >= buf.length) return; b = buf[i++]; len += (b & 127)*mul; mul *= 128; }while(b & 128);
+      if(buf.length < i + len) return; const h = buf[0], body = buf.slice(i, i + len); buf = buf.slice(i + len); const type = h >> 4;
+      if(type === 2){ if(body[1] === 0){ ok = true; clearTimeout(to); ping = setInterval(() => send(new Uint8Array([0xC0, 0])), 25000); res(api); } else { clearTimeout(to); rej('refused'); } }
+      else if(type === 3){ const tl = (body[0] << 8) | body[1], topic = dec.decode(body.slice(2, 2 + tl)); let p = 2 + tl; if((h >> 1) & 3) p += 2; let o = null; try{ o = JSON.parse(dec.decode(body.slice(p))); }catch(_){} if(o) onPub(topic, o); } } };
+  ws.onerror = () => { clearTimeout(to); if(!ok) rej('ws'); };
+  ws.onclose = () => { clearInterval(ping); clearTimeout(to); if(!ok) rej('ws'); else if(api.onclose) api.onclose(); }; }); }
+
+
+const GROOM = 'ig0rwp40uk', MKB = 'jhgames/mk/' + GROOM + '/';
+const BROKERS = window.__BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const MYID = 'm' + Math.random().toString(36).slice(2, 9);
+const ROSTER_DEF = ['강소희','권하은','김도현','김사랑','박리안','우예소','윤영민','이도','이도윤','이채이','임이솔','정윤호','조예나','진유건','차해솔'];
+const NET = {on:false, host:false, code:'', peers:{}, started:false, run:0, song:0, dif:1, res:{}, hostId:''};
+const CONN = {}, ROOMS = {}; let netBooted = false;
+const conns = () => Object.keys(CONN).filter(i => CONN[i] && CONN[i].alive());
+function netBoot(){ if(netBooted) return; netBooted = true; BROKERS.forEach((u, i) => connectB(i)); setInterval(netTick, 1000); }
+async function connectB(i){ try{ const api = await mqttConnect(BROKERS[i], (t, o) => onNet(t, o)); CONN[i] = api; api.sub(MKB + 'open/+'); if(NET.code) api.sub(MKB + 'r/' + NET.code);
+    api.onclose = () => { CONN[i] = null; setTimeout(() => connectB(i), 3000); refreshUI(); }; refreshUI(); }
+  catch(e){ CONN[i] = null; setTimeout(() => connectB(i), 6000); refreshUI(); } }
+function pub(o, ret){ const top = MKB + 'r/' + NET.code; o.from = MYID; o.run = o.run != null ? o.run : NET.run; let n = 0; conns().forEach(i => { if(CONN[i].pub(top, o, ret)) n++; }); return n; }
+const SEEN = new Set();
+function onNet(t, o){ if(t.startsWith(MKB + 'open/')){ if(o && o.code) ROOMS[o.code] = o; refreshUI(); return; }
+  if(!NET.on || t !== MKB + 'r/' + NET.code || !o || o.from === MYID) return;
+  if(o.id){ if(SEEN.has(o.id)) return; SEEN.add(o.id); if(SEEN.size > 2000) SEEN.clear(); }
+  const p = NET.peers[o.from] = Object.assign(NET.peers[o.from] || {}, {seen:Date.now()});
+  if(o.type === 'hb'){ Object.assign(p, {name:o.name, ch:o.ch, host:o.host}); if(o.host) NET.hostId = o.from; if(o.host && !NET.host){ NET.song = o.song; NET.dif = o.dif; } refreshUI(); }
+  if(o.type === 'start' && !NET.host && o.from === NET.hostId){ if(o.run !== NET.run || !NET.started) netStart(o); }
+  if(o.type === 'live' && o.run === NET.run){ Object.assign(p, {score:o.s, combo:o.c, pose:o.p, live:Date.now()}); }
+  if(o.type === 'done' && o.run === NET.run){ NET.res[o.from] = {name:o.name, ch:o.ch, score:o.s, rank:o.r, combo:o.mc, miss:o.m}; Object.assign(p, {score:o.s}); refreshUI(); }
+  if(o.type === 'bye'){ delete NET.peers[o.from]; if(o.from === NET.hostId && !NET.host){ netLeave(); netHome('😢 방장이 방을 닫았어요'); } else refreshUI(); }
+  if(o.type === 'full' && o.to === MYID){ netLeave(); netHome('😢 방이 꽉 찼어요 (최대 8명)'); } }
+function hb(){ pub({type:'hb', name:myName(), ch:CHAR, host:NET.host, song:NET.song, dif:NET.dif}); }
+function netTick(){ const now = Date.now();
+  Object.keys(ROOMS).forEach(k => { if(now - ROOMS[k].t > 40000) delete ROOMS[k]; });
+  if(!NET.on) return; hb();
+  for(const id in NET.peers) if(now - NET.peers[id].seen > 9000){ const wasHost = id === NET.hostId; delete NET.peers[id]; if(wasHost && !NET.host){ netLeave(); netHome('📡 방장과 연결이 끊겼어요'); return; } }
+  if(NET.host){ const n = 1 + Object.keys(NET.peers).length; if(n > 8){ const extra = Object.keys(NET.peers).slice(7); extra.forEach(id => pub({type:'full', to:id})); }
+    if(now % 10000 < 1000) publishOpen(); }
+  if(!G) refreshUI(); }
+function publishOpen(closed){ const o = closed ? {code:NET.code, closed:1, t:Date.now()} : {code:NET.code, host:myName(), ch:CHAR, n:1 + Object.keys(NET.peers).length, song:NET.song, st:NET.started ? 1 : 0, t:Date.now()};
+  conns().forEach(i => CONN[i].pub(MKB + 'open/' + NET.code, o, true)); }
+function myName(){ return store.get('name', '') || '원숭이' + MYID.slice(-3); }
+function roster(){ let L = null; try{ L = JSON.parse(localStorage.getItem('jhRoulNames')); }catch(e){} const out = []; [...(Array.isArray(L) ? L : []), ...ROSTER_DEF].forEach(n => { if(typeof n === 'string' && n.trim() && !out.includes(n.trim())) out.push(n.trim().slice(0, 8)); }); return out; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let UI = '';
+function refreshUI(){ if(UI === 'home') netHome(null, true); else if(UI === 'lobby') netLobby(); else if(UI === 'res') netResults(); }
+
+/* --- 첫 화면: 이름·원숭이·방 목록 --- */
+function netHome(note, soft){ netBoot(); UI = 'home'; if(soft && document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  const name = store.get('name', ''), L = Object.values(ROOMS).filter(r => !r.closed && Date.now() - r.t < 40000).sort((a, b) => b.t - a.t);
+  $('menu').innerHTML = `<div class="box"><h1 style="font-size:clamp(28px,6vw,44px)">🌐 여럿이 온라인 댄스 배틀</h1>${note ? `<div style="color:#ff8cc6;margin:6px 0">${esc(note)}</div>` : ''}
+    <div class="lbl">🙋 내 이름</div><div class="names" id="nmSel">${roster().map(n => `<button class="ch${n === name ? ' on' : ''}" data-n="${esc(n)}" style="justify-content:center;padding:8px 4px">${esc(n)}</button>`).join('')}</div>
+    <div class="lbl">🐵 내 원숭이</div><div class="row">${['a','b'].map(c => `<button class="ch${c === CHAR ? ' on' : ''}" data-c="${c}"><img src="${FR[c][c === 'a' ? 3 : 8]}" alt="">${NAMES[c]}</button>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><button class="go" id="mkRoom" style="font-size:24px;padding:12px 26px;animation:none">🏠 방 만들기</button></div>
+    <div class="lbl">🚪 열린 방에 들어가기</div><div class="rooms">${L.length ? L.map(r => `<button class="room" data-code="${esc(r.code)}"><img src="${FR[r.ch === 'b' ? 'b' : 'a'][8]}" style="height:46px"><span style="flex:1">${esc(r.host)}의 방 <b>#${esc(r.code)}</b><small>${SONGS[r.song] ? SONGS[r.song].ic + ' ' + esc(SONGS[r.song].name) : ''} · 👫 ${r.n}/8${r.st ? ' · 🕺 춤추는 중(다음 판부터 같이)' : ''}</small></span>▶</button>`).join('') : '<div style="opacity:.7">아직 열린 방이 없어요. 방을 만들어 친구를 불러요!</div>'}</div>
+    <div class="row"><input class="in" id="codeIn" placeholder="방 번호" maxlength="4" inputmode="numeric"><button class="ch" id="joinB">번호로 들어가기</button></div>
+    <div class="net">${conns().length ? `📡 서버 연결됨 (${conns().length})` : '📡 서버에 연결하는 중…'}</div>
+    <div class="row" style="margin-top:12px"><button class="ch" id="backB">← 처음 화면</button></div></div>`;
+  $('menu').classList.remove('hidden');
+  $('nmSel').onclick = e => { const b = e.target.closest('[data-n]'); if(!b) return; store.set('name', b.dataset.n); SFX.click(); netHome(); };
+  $('menu').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { CHAR = b.dataset.c; store.set('char', CHAR); SFX.click(); netHome(); });
+  const needName = () => { if(store.get('name', '')) return false; netHome('📛 먼저 내 이름을 눌러 주세요!'); return true; };
+  $('mkRoom').onclick = () => { if(needName()) return; if(!conns().length) return netHome('📡 서버에 연결 중이에요. 잠시 뒤 다시 눌러요'); ac(); SFX.click(); netEnter(String(1000 + Math.floor(Math.random()*9000)), true); };
+  $('menu').querySelectorAll('[data-code]').forEach(b => b.onclick = () => { if(needName()) return; ac(); SFX.click(); netEnter(b.dataset.code, false); });
+  $('joinB').onclick = () => { const c = $('codeIn').value.trim(); if(!/^\d{4}$/.test(c)) return; if(needName()) return; ac(); netEnter(c, false); };
+  $('backB').onclick = () => { UI = ''; menu(); }; }
+function netEnter(code, host){ Object.assign(NET, {on:true, host, code, peers:{}, started:false, run:0, res:{}, hostId:host ? MYID : ''}); if(host){ NET.song = SONG; NET.dif = DIF; }
+  conns().forEach(i => CONN[i].sub(MKB + 'r/' + code)); hb(); if(host) publishOpen(); netLobby(); }
+function netLeave(){ if(!NET.on) return; pub({type:'bye'}); if(NET.host) publishOpen(true); const code = NET.code; conns().forEach(i => CONN[i].unsub(MKB + 'r/' + code)); Object.assign(NET, {on:false, host:false, code:'', peers:{}, started:false}); }
+addEventListener('pagehide', netLeave);
+
+/* --- 대기실 --- */
+function netLobby(){ UI = 'lobby'; const P = [{id:MYID, name:myName(), ch:CHAR, host:NET.host}, ...Object.entries(NET.peers).filter(([, p]) => p.name).map(([id, p]) => ({id, ...p}))].sort((a, b) => (b.host ? 1 : 0) - (a.host ? 1 : 0));
+  const hostReady = NET.host || NET.hostId;
+  $('menu').innerHTML = `<div class="box"><h1 style="font-size:clamp(26px,6vw,40px)">🕺 댄스 배틀 방</h1>
+    <div style="margin:4px 0">방 번호 <span style="font-size:34px;letter-spacing:4px;background:rgba(255,255,255,.14);border-radius:12px;padding:0 12px;color:#ffe066">${esc(NET.code)}</span></div>
+    <div class="plist">${P.map(p => `<div class="pl${p.id === MYID ? ' me' : ''}"><img src="${FR[p.ch === 'b' ? 'b' : 'a'][p.host ? 8 : 0]}" alt=""><div>${p.host ? '👑 ' : ''}${esc(p.name)}</div></div>`).join('')}${P.length < 8 ? Array.from({length:Math.min(3, 8 - P.length)}, () => '<div class="pl empty">?</div>').join('') : ''}</div>
+    ${NET.host ? `<div class="lbl">🎵 노래 고르기</div><div class="row" id="sSel">${SONGS.map((s, i) => `<button class="ch${i === NET.song ? ' on' : ''}" data-s="${i}">${s.ic} ${s.name}</button>`).join('')}</div>
+      <div class="lbl">⚡ 난이도</div><div class="row" id="dSel">${DIFF.map((d, i) => `<button class="ch${i === NET.dif ? ' on' : ''}" data-d="${i}">${d.n}</button>`).join('')}</div>
+      <button class="go" id="netGo">▶ 다 같이 시작! (${P.length}명)</button>`
+    : `<div class="res" style="max-width:460px;margin:10px auto">${hostReady ? `🎵 ${SONGS[NET.song].ic} ${esc(SONGS[NET.song].name)} · ${DIFF[NET.dif].n}<br><span style="opacity:.8">방장이 시작하기를 기다려요…</span>` : '🚪 방에 들어가는 중…'}</div>`}
+    <div class="help">친구들은 같은 게임에서 [🌐 여럿이 온라인] → 이 방을 눌러 들어와요<br>각자 자기 태블릿에서 춤추고, 점수는 실시간으로 함께 보여요!</div>
+    <div class="row" style="margin-top:10px"><button class="ch" id="lvB">🚪 방 나가기</button></div></div>`;
+  $('menu').classList.remove('hidden');
+  if(NET.host){ $('sSel').onclick = e => { const b = e.target.closest('[data-s]'); if(!b) return; NET.song = +b.dataset.s; SFX.click(); hb(); publishOpen(); netLobby(); };
+    $('dSel').onclick = e => { const b = e.target.closest('[data-d]'); if(!b) return; NET.dif = +b.dataset.d; SFX.click(); hb(); netLobby(); };
+    $('netGo').onclick = () => { ac(); NET.run = Date.now(); const o = {type:'start', id:'s' + NET.run, song:NET.song, dif:NET.dif, run:NET.run}; for(let i = 0; i < 3; i++) setTimeout(() => pub(o), i*250); netStart(o); }; }
+  $('lvB').onclick = () => { netLeave(); netHome(); }; }
+
+/* --- 게임 시작 · 실시간 점수 --- */
+function netStart(o){ NET.run = o.run; NET.song = o.song; NET.dif = o.dif; NET.started = true; NET.res = {}; for(const id in NET.peers){ Object.assign(NET.peers[id], {score:0, combo:0, pose:0}); }
+  if(NET.host) publishOpen(); UI = 'play'; SONG = o.song; DIF = o.dif; if(G && !G.over) stopMusic(); startGame(); }
+let liveT = 0;
+function drawBoard(t, dt){ liveT -= dt; const me = G.P[0];
+  if(liveT <= 0 && !G.over){ liveT = .35; pub({type:'live', s:me.score, c:me.combo, p:me.poseT > 0 ? me.pose : 0}); }
+  const L = [{id:MYID, name:myName(), ch:CHAR, score:me.score, combo:me.combo, pose:me.poseT > 0 ? me.pose : 0, me:true}, ...Object.entries(NET.peers).filter(([, p]) => p.name).map(([id, p]) => ({id, name:p.name, ch:p.ch, score:p.score || 0, combo:p.combo || 0, pose:p.live && Date.now() - p.live < 1500 ? p.pose : 0}))]
+    .sort((a, b) => b.score - a.score);
+  const portrait = H > W*1.05, rowH = portrait ? 34 : 44, w = portrait ? Math.min(170, W*.42) : 230, x = portrait ? 6 : 10, y0 = portrait ? 112 : 120, show = L.slice(0, portrait ? 5 : 8);
+  ctx.save(); show.forEach((p, i) => { const y = y0 + i*(rowH + 4);
+    ctx.fillStyle = p.me ? 'rgba(255,224,102,.9)' : 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, rowH, 12) : ctx.rect(x, y, w, rowH); ctx.fill();
+    const im = IMG[p.ch === 'b' ? 'b' : 'a'][p.pose || 0]; if(im.complete && im.naturalWidth){ const h = rowH + 8, iw = h*im.naturalWidth/im.naturalHeight; ctx.drawImage(im, x + 30 + (24 - iw/2), y + rowH - h + 2, iw, h); }
+    ctx.fillStyle = p.me ? '#2b1d3a' : '#fff'; ctx.font = `900 ${portrait ? 14 : 17}px Jua, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(['🥇','🥈','🥉'][i] || (i + 1), x + 6, y + rowH/2); ctx.fillText(p.name.slice(0, 5), x + 80, y + rowH/2 - (portrait ? 0 : 7));
+    if(!portrait){ ctx.font = '13px Jua, sans-serif'; ctx.fillText(p.combo >= 5 ? `🔥${p.combo}` : '', x + 80, y + rowH/2 + 11); }
+    ctx.textAlign = 'right'; ctx.font = `900 ${portrait ? 13 : 16}px Jua, sans-serif`; ctx.fillText(p.score.toLocaleString(), x + w - 8, y + rowH/2); });
+  const myRank = L.findIndex(p => p.me); if(myRank >= show.length){ ctx.fillStyle = '#ffe066'; ctx.font = '900 15px Jua, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`나는 ${myRank + 1}등`, x + 6, y0 + show.length*(rowH + 4) + 14); }
+  ctx.restore(); }
+function netFinish(){ const p = G.P[0], rk = rankOf(p);
+  NET.res[MYID] = {name:myName(), ch:CHAR, score:p.score, rank:rk, combo:p.maxCombo, miss:p.cnt.m, me:true};
+  const o = {type:'done', id:'d' + MYID + NET.run, name:myName(), ch:CHAR, s:p.score, r:rk, mc:p.maxCombo, m:p.cnt.m}; for(let i = 0; i < 3; i++) setTimeout(() => pub(o), i*400);
+  [523,659,784,1047,1319].forEach((f, i) => osc(f, AC.currentTime + i*.1, .2, 'triangle', .07));
+  NET.endAt = Date.now(); netResults(); }
+function netResults(){ UI = 'res'; const ids = [MYID, ...Object.keys(NET.peers).filter(id => NET.peers[id].name)], L = ids.map(id => NET.res[id] ? {id, ...NET.res[id]} : {id, name:(NET.peers[id] || {}).name, ch:(NET.peers[id] || {}).ch, score:(NET.peers[id] || {}).score || 0, wait:true})
+    .sort((a, b) => b.score - a.score), waiting = L.filter(x => x.wait).length;
+  const top = L[0];
+  $('menu').innerHTML = `<div class="box"><h1 style="font-size:clamp(26px,6vw,40px)">${waiting ? '⏳ 친구들이 아직 춤추는 중…' : `🏆 ${esc(top.name)} 우승!`}</h1>
+    ${L.map((x, i) => `<div class="rk${x.id === MYID ? ' me' : ''}"><span class="n">${['🥇','🥈','🥉'][i] || i + 1}</span><img src="${FR[x.ch === 'b' ? 'b' : 'a'][x.wait ? 0 : i === 0 ? POSE.peace : i === L.length - 1 && L.length > 2 ? POSE.twerk : POSE.jump]}" alt="">
+      <span>${esc(x.name || '친구')}${x.wait ? ' <small style="opacity:.7">(춤추는 중)</small>' : `<br><small style="opacity:.8">${x.rank} · 콤보 ${x.combo} · 미스 ${x.miss}</small>`}</span><b>${(x.score || 0).toLocaleString()}</b></div>`).join('')}
+    ${NET.host ? `<div class="row"><button class="go" id="again" style="animation:none">🔁 다 같이 다시!</button></div><div class="row" style="margin-top:8px"><button class="ch" id="toLobby">🎵 노래 바꾸기</button></div>` : '<div class="help">방장이 다시 시작하면 바로 같이 시작해요!</div>'}
+    <div class="row" style="margin-top:8px"><button class="ch" id="lvB">🚪 방 나가기</button></div></div>`;
+  $('menu').classList.remove('hidden');
+  if($('again')) $('again').onclick = () => { ac(); NET.run = Date.now(); const o = {type:'start', id:'s' + NET.run, song:NET.song, dif:NET.dif, run:NET.run}; for(let i = 0; i < 3; i++) setTimeout(() => pub(o), i*250); netStart(o); };
+  if($('toLobby')) $('toLobby').onclick = () => { G = null; NET.started = false; publishOpen(); netLobby(); };
+  $('lvB').onclick = () => { G = null; netLeave(); netHome(); }; }
 menu();
 </script>
 <!-- JH-GATE:BEGIN -->
