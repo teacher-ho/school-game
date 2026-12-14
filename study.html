@@ -232,10 +232,13 @@ function review(ri, fix, fresh, sent){ setTab('review'); const qs = qsOf(ri), x 
     else if(c >= n/2) [523,659,784].forEach((f, i) => tone(f, .14, i*.09)); else tone(392, .2); } }
 
 /* ---------- 우리 반 현황 (학생도 봐요) ---------- */
+const EXK = () => (REC._ex && REC._ex.ex) || {};
+function setEx(keys, on){ const ex = Object.assign({}, EXK()); keys.forEach(k => { if(on) ex[k] = 1; else delete ex[k]; }); save('_ex', {ex}); }
+const dupNos = L => { const c = {}; L.forEach(x => c[x.no] = (c[x.no] || 0) + 1); return new Set(Object.keys(c).filter(n => c[n] > 1).map(Number)); };
 function students(){ return Object.entries(REC).filter(([, v]) => v && !v.del && v.name).map(([k, v]) => { const rs = Object.values(v.r || {}), solved = rs.reduce((a, x) => a + x.c.length, 0), ok = rs.reduce((a, x) => a + x.c.filter(Boolean).length, 0);
-  return {k, ...v, rounds:rs.length, solved, ok, pct:solved ? Math.round(ok/solved*100) : 0}; }).sort((a, b) => a.no - b.no || a.name.localeCompare(b.name)); }
+  return {k, ...v, rounds:rs.length, solved, ok, pct:solved ? Math.round(ok/solved*100) : 0, ex:!!EXK()[k], t0:Math.min(...rs.map(x => x.t || Infinity))}; }).sort((a, b) => a.no - b.no || a.name.localeCompare(b.name)); }
 function board(){ setTab('board'); const L = students(), myK = ME ? keyOf(ME) : '';
-  const top = L.slice().sort((a, b) => b.ok - a.ok || b.pct - a.pct).slice(0, 3).filter(x => x.ok > 0);
+  const top = L.filter(x => !x.ex).sort((a, b) => b.ok - a.ok || b.pct - a.pct).slice(0, 3).filter(x => x.ok > 0);
   view.innerHTML = `${setBar()}<div class="card"><h2>📊 우리 반 공부 현황</h2><div class="sub">${esc(SET.title)} · 친구들이 몇 문제를 맞혔는지 볼 수 있어요</div>
     ${top.length ? `<div class="row" style="margin:12px 0">${top.map((x, i) => `<div style="background:${['#fff3bf','#f1f3f5','#ffe8cc'][i]};border-radius:18px;padding:10px 16px;text-align:center"><div style="font-size:30px">${['🥇','🥈','🥉'][i]}</div><b>${esc(x.name)}</b><div class="sub">${x.ok}문제</div></div>`).join('')}</div>` : ''}
     ${L.length ? `<div class="tw"><table><tr><th>번호</th><th>이름</th><th>푼 단계</th><th>맞힌 문제</th><th class="hide-s">정답률</th><th>단계별</th></tr>
@@ -251,27 +254,33 @@ function askPin(){ if(teacherOK) return teacher();
   layer.innerHTML = `<div class="ov"><div class="card" style="max-width:360px;text-align:center"><h2>👩‍🏫 선생님 확인</h2><input class="in" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호" style="width:100%;text-align:center;margin:10px 0"><div class="msg" id="pm"></div><div class="row"><button class="btn" id="px">취소</button><button class="btn p" id="pgo">확인</button></div></div></div>`;
   const go = () => { if(cy('jh-gate:' + $('pin').value) === PIN_HASH){ teacherOK = true; layer.innerHTML = ''; teacher(); } else { $('pm').textContent = '비밀번호가 달라요'; $('pin').value = ''; } };
   $('pgo').onclick = go; $('pin').onkeydown = e => { if(e.key === 'Enter') go(); }; $('px').onclick = () => layer.innerHTML = ''; setTimeout(() => $('pin').focus(), 50); }
-function teacher(){ setTab('teacher'); const L = students();
-  const qst = QIMG.map((_, q) => { const ri = Math.floor(q/SET.per), j = q % SET.per; let n = 0, ok = 0; L.forEach(x => { const r = (x.r || {})[ri]; if(r && r.c[j] != null){ n++; ok += r.c[j]; } }); return {n, ok, p:n ? Math.round(ok/n*100) : null}; });
-  const avg = L.length ? Math.round(L.reduce((a, x) => a + x.pct, 0)/L.length) : 0;
+function teacher(){ setTab('teacher'); const L = students(), LV = L.filter(x => !x.ex), DUP = dupNos(L);
+  const later = [...DUP].flatMap(n => L.filter(x => x.no === n && !x.ex).sort((a, b) => a.t0 - b.t0).slice(1).map(x => x.k));
+  const qst = QIMG.map((_, q) => { const ri = Math.floor(q/SET.per), j = q % SET.per; let n = 0, ok = 0; LV.forEach(x => { const r = (x.r || {})[ri]; if(r && r.c[j] != null){ n++; ok += r.c[j]; } }); return {n, ok, p:n ? Math.round(ok/n*100) : null}; });
+  const avg = LV.length ? Math.round(LV.reduce((a, x) => a + x.pct, 0)/LV.length) : 0;
   const hard = qst.map((s, q) => ({q, ...s})).filter(s => s.n >= 2).sort((a, b) => a.p - b.p).slice(0, 5);
   view.innerHTML = `${setBar()}<div class="card"><div class="row" style="justify-content:space-between"><div><h2>👩‍🏫 선생님 보기</h2><div class="sub">${esc(SET.title)} · 첫 번째로 푼 결과 기준</div></div>
       <div class="row"><button class="btn" id="csv">📥 엑셀(CSV)</button><button class="btn" id="tout">잠그기</button></div></div>
     <div class="row" style="margin:12px 0;justify-content:flex-start">
-      <div class="card" style="margin:0;flex:1;min-width:120px;text-align:center"><div class="sub">참여 학생</div><b style="font-size:30px">${L.length}명</b></div>
+      <div class="card" style="margin:0;flex:1;min-width:120px;text-align:center"><div class="sub">참여 학생</div><b style="font-size:30px">${LV.length}명</b>${L.length > LV.length ? `<div class="sub">제외 ${L.length - LV.length}명</div>` : ''}</div>
       <div class="card" style="margin:0;flex:1;min-width:120px;text-align:center"><div class="sub">평균 정답률</div><b style="font-size:30px">${avg}%</b></div>
       <div class="card" style="margin:0;flex:1;min-width:120px;text-align:center"><div class="sub">다 푼 학생</div><b style="font-size:30px">${L.filter(x => x.rounds === ROUNDS).length}명</b></div></div>
+    ${DUP.size ? `<div style="background:#fff0f0;border:2px solid #ffa8a8;border-radius:16px;padding:12px;margin:10px 0"><b style="color:#e03131">⚠️ 같은 번호로 여러 번 푼 기록이 있어요: ${[...DUP].sort((a, b) => a - b).map(n => n + '번').join(', ')}</b>
+      <div class="sub" style="margin-top:4px">다른 이름으로 다시 풀어 만점을 받으려 한 것일 수 있어요. 아래 표에서 [🚫 제외]를 누르면 순위·메달과 평균 정답률에서 빠져요.</div>
+      ${later.length ? `<button class="btn" id="exLater" style="margin-top:8px;font-size:15px">🚫 번호마다 처음 기록만 남기고 나중 기록 ${later.length}개 모두 제외</button>` : ''}</div>` : ''}
     ${hard.length ? `<div class="lbl">😥 우리 반이 가장 많이 틀린 문제</div><div class="row" style="justify-content:flex-start">${hard.map(h => `<button class="btn" data-qq="${h.q}" style="font-size:15px">${h.q + 1}번 · ${h.p}%</button>`).join('')}</div>` : ''}</div>
   <div class="card"><h2>🧑‍🎓 학생별</h2><div class="tw"><table><tr><th>번호</th><th>이름</th><th>맞힌/푼</th><th>정답률</th>${Array.from({length:ROUNDS}, (_, ri) => `<th>${ri + 1}단계</th>`).join('')}<th></th></tr>
-    ${L.map(x => `<tr><td>${x.no}</td><td><b>${esc(x.name)}</b></td><td>${x.ok}/${x.solved}</td><td>${x.pct}%</td>${Array.from({length:ROUNDS}, (_, ri) => { const r = (x.r || {})[ri]; return `<td>${r ? `${r.c.filter(Boolean).length}${r.retry ? '<small title="다시 풀기 함">🔁</small>' : ''}` : '<span style="color:#ccc">-</span>'}</td>`; }).join('')}
-      <td style="white-space:nowrap"><button class="ib" data-stu="${x.k}" style="height:32px;font-size:13px">자세히</button> <button class="ib" data-del="${x.k}" style="height:32px;font-size:13px">🗑️</button></td></tr>`).join('') || `<tr><td colspan="${ROUNDS + 5}" style="padding:24px;color:var(--soft)">아직 기록이 없어요</td></tr>`}</table></div></div>
+    ${L.map(x => `<tr style="${x.ex ? 'background:#f1f3f5;color:#adb5bd' : DUP.has(x.no) ? 'background:#fff0f0' : ''}"><td>${x.no}${DUP.has(x.no) ? '<br><small style="color:#e03131">⚠️중복</small>' : ''}</td><td><b>${esc(x.name)}</b>${x.ex ? '<br><small>🚫 랭킹 제외</small>' : ''}${DUP.has(x.no) && isFinite(x.t0) ? `<br><small style="color:var(--soft)">처음 푼 시각 ${new Date(x.t0).toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'})}</small>` : ''}</td><td>${x.ok}/${x.solved}</td><td>${x.pct}%</td>${Array.from({length:ROUNDS}, (_, ri) => { const r = (x.r || {})[ri]; return `<td>${r ? `${r.c.filter(Boolean).length}${r.retry ? '<small title="다시 풀기 함">🔁</small>' : ''}` : '<span style="color:#ccc">-</span>'}</td>`; }).join('')}
+      <td style="white-space:nowrap"><button class="ib" data-stu="${x.k}" style="height:32px;font-size:13px">자세히</button> <button class="ib" data-ex="${x.k}" style="height:32px;font-size:13px">${x.ex ? '✅ 포함' : '🚫 제외'}</button> <button class="ib" data-del="${x.k}" style="height:32px;font-size:13px">🗑️</button></td></tr>`).join('') || `<tr><td colspan="${ROUNDS + 5}" style="padding:24px;color:var(--soft)">아직 기록이 없어요</td></tr>`}</table></div></div>
   <div class="card"><h2>🔥 문제별 정답률</h2><div class="sub">문제를 누르면 문제와 정답, 틀린 학생을 볼 수 있어요</div><div class="heat" style="margin-top:10px">${qst.map((s, q) => `<div data-qq="${q}" style="background:${s.p == null ? '#f1f3f5' : `hsl(${s.p*1.2},75%,${80 - s.p*.15}%)`}"><b>${q + 1}</b>${s.p == null ? '-' : s.p + '%'}</div>`).join('')}</div></div>
   <div class="card" style="text-align:center"><button class="btn" id="wipe" style="color:#e03131">🧹 이 문제집 기록 모두 지우기</button><div class="net" id="netS"></div></div>`;
   netUI(); bindSets(teacher); $('tout').onclick = () => { teacherOK = false; home(); };
   view.querySelectorAll('[data-qq]').forEach(b => b.onclick = () => qDetail(+b.dataset.qq, L));
   view.querySelectorAll('[data-stu]').forEach(b => b.onclick = () => stuDetail(L.find(x => x.k === b.dataset.stu)));
+  view.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { const x = L.find(y => y.k === b.dataset.ex); if(x){ setEx([x.k], !x.ex); teacher(); } });
+  if($('exLater')) $('exLater').onclick = () => { setEx(later, true); teacher(); };
   view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const x = L.find(y => y.k === b.dataset.del); if(x && confirmBtn(b)) { save(x.k, {del:1}); teacher(); } });
-  $('wipe').onclick = () => { if(!confirmBtn($('wipe'), '정말 모두 지울까요? 한 번 더 누르면 지워져요')) return; L.forEach(x => save(x.k, {del:1})); teacher(); };
+  $('wipe').onclick = () => { if(!confirmBtn($('wipe'), '정말 모두 지울까요? 한 번 더 누르면 지워져요')) return; L.forEach(x => save(x.k, {del:1})); save('_ex', {ex:{}}); teacher(); };
   $('csv').onclick = () => { const rows = [['번호','이름','맞힌 수','푼 수','정답률', ...QIMG.map((_, q) => (q + 1) + '번')]];
     L.forEach(x => rows.push([x.no, x.name, x.ok, x.solved, x.pct + '%', ...QIMG.map((_, q) => { const r = (x.r || {})[Math.floor(q/SET.per)]; return r ? (r.c[q % SET.per] ? 'O' : 'X') : ''; })]));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], {type:'text/csv'})); a.download = `${SET.title}_결과.csv`; a.click(); }; }
