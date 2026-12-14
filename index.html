@@ -162,12 +162,19 @@
   <div class="faces" id="faces"></div>
 
   <div class="cards hidden" id="studyCards">
-    <a class="card" href="study.html">
+    <a class="card" href="study.html#m100">
       <div class="art study"><div class="sq">7450</div><div class="sq" style="animation-delay:.3s">✏️</div><div class="sq" style="animation-delay:.6s">💯</div></div>
       <h2>📐 2학년 2학기 수학 유형 100문제</h2>
       <p>몇 천 알아보기 ~ 생활에서 규칙 찾기<br>10문제씩 풀면 바로 채점돼요!</p>
       <div class="tags"><span>✅ 바로 채점</span><span>📊 우리 반 현황</span><span>🔓 언제나 열림</span></div>
       <span class="play">▶ 공부하기</span>
+    </a>
+    <a class="card" href="study.html#anyang">
+      <div class="art study" style="background:linear-gradient(135deg,#fff3bf,#ffd8a8)"><div class="sq">🏅</div><div class="sq" style="animation-delay:.3s">③</div><div class="sq" style="animation-delay:.6s">🧠</div></div>
+      <h2>🏅 제1회 안양시 수학경시대회 (2학년)</h2>
+      <p>선택형 25문제 + 단답형 5문제<br>경시대회 문제에 도전해 봐요!</p>
+      <div class="tags"><span>🧠 도전 문제</span><span>✅ 바로 채점</span><span>📊 우리 반 현황</span></div>
+      <span class="play">▶ 도전하기</span>
     </a>
   </div>
   <div class="cards" id="gameCards">
@@ -487,7 +494,7 @@ $('qrClose').onclick = () => $('qrModal').classList.add('hidden');
 #jhRoul .jr-big{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(0,0,0,.55);z-index:3;text-align:center;color:#fff}
 #jhRoul .jr-big .jr-nm{font-size:clamp(48px,12vw,130px);font-weight:900;text-shadow:0 6px 0 #e8590c,0 0 30px rgba(255,200,0,.8);animation:jrPop .6s}
 #jhRoul .jr-small{font-size:13px;color:#868e96;margin-top:4px}
-body.jhLocked .card:not([href="board.html"]):not([href="study.html"]){filter:grayscale(.7);opacity:.6}
+body.jhLocked .card:not([href="board.html"]):not([href^="study.html"]){filter:grayscale(.7);opacity:.6}
 body.jhLocked .card[href="board.html"]{box-shadow:0 0 0 5px #4dabf7,0 10px 30px rgba(0,0,0,.18)}
 #jhIdxBar{position:sticky;top:0;z-index:50;display:none;margin:0 auto 10px;max-width:760px;background:#fff;border-radius:18px;padding:10px 14px;text-align:center;font-weight:900;font-size:16px;color:#3b2a10;box-shadow:0 4px 0 rgba(0,0,0,.1)}
 #jhIdxBar a{display:inline-block;margin-left:6px;background:#4dabf7;color:#fff;border-radius:12px;padding:6px 12px;text-decoration:none}
