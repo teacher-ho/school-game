@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>멘사 대비 코스</title>
+<style>
+:root{--brand:#5f3dc4;--brand2:#7950f2;--ink:#212529;--soft:#868e96;--line:#e9ecef;--bg:#f6f4fb;--ok:#2f9e44;--no:#e03131}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;color:inherit}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:10px 16px}
+header h1{font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb{border:0;background:#f1edff;color:var(--brand);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+main{max-width:880px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(60,40,120,.06);margin-bottom:14px}
+h2{font-size:20px;margin-bottom:8px}
+h3{font-size:16px;margin:14px 0 8px}
+p,li{line-height:1.65;font-size:15px}
+ul{padding-left:20px}
+.sub{color:var(--soft);font-size:14px;line-height:1.6}
+.hero{background:linear-gradient(135deg,#5f3dc4,#9775fa);color:#fff}
+.hero .sub{color:#e5dbff}
+.hero h2{font-size:24px}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-weight:800;font-size:16px;background:var(--brand);color:#fff;box-shadow:0 3px 0 #3b2390}
+.btn.w{background:#fff;color:var(--brand);box-shadow:0 3px 0 #d0bfff}
+.btn.g{background:#e9ecef;color:#495057;box-shadow:none}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
+th{color:var(--soft);font-weight:700;font-size:13px}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.tcard{border:2px solid var(--line);border-radius:14px;padding:12px;background:#fff;text-align:left;display:flex;flex-direction:column;gap:4px}
+.tcard:hover{border-color:#b197fc}
+.tcard b{font-size:15px}
+.tcard .st{font-size:12px;color:var(--soft)}
+.badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;background:#f1f3f5;color:#868e96}
+.badge.g{background:#d3f9d8;color:#2b8a3e}.badge.y{background:#fff3bf;color:#a76100}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.day{background:#f8f7ff;border-radius:14px;padding:12px}
+.day b{color:var(--brand)}
+.stepper{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.stp{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);white-space:nowrap}
+.stp i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#e9ecef;font-style:normal;font-weight:800;font-size:13px}
+.stp.on{color:var(--brand);font-weight:800}.stp.on i{background:var(--brand);color:#fff}
+.stp.done i{background:#d0bfff;color:#fff}
+.bar{flex:1;height:2px;background:var(--line)}
+.pbar{height:5px;background:#e9ecef;border-radius:9px;overflow:hidden;margin:6px 0}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#7950f2,#b197fc)}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+.timer{color:var(--brand);font-weight:800}
+.timer.low{color:var(--no)}
+.qtext{font-weight:800;font-size:16px;margin-bottom:10px;line-height:1.55}
+.qtext::before{content:"Q. ";color:var(--brand2)}
+.fig{display:flex;justify-content:center;padding:8px 0}
+.fig svg{width:100%;max-width:560px;height:auto}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.opt{position:relative;border:2px solid var(--line);border-radius:14px;background:#fff;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:8px;min-width:0}
+.opt svg{width:100%;height:100%}
+.opt .on{position:absolute;left:6px;top:4px;font-size:12px;color:#adb5bd;font-weight:800}
+.opt .num{font-size:30px;font-weight:700}
+.opt .wl{font-size:14px;font-weight:800;line-height:1.35;text-align:center}
+.opt.sel{border-color:var(--brand2);background:#f3f0ff;box-shadow:0 0 0 3px #d0bfff}
+.opt.right{border-color:var(--ok);background:#ebfbee}
+.opt.wrong{border-color:var(--no);background:#fff5f5}
+.nav{display:flex;justify-content:center;gap:10px;margin-top:16px}
+.exp{margin-top:14px;border-radius:14px;padding:14px;background:#f8f9fa;line-height:1.65;font-size:15px}
+.exp.ok{background:#ebfbee}.exp.no{background:#fff5f5}
+.exp b{display:block;margin-bottom:4px}
+.big{font-size:42px;font-weight:900;color:var(--brand)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:#f8f7ff;border-radius:14px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:24px;color:var(--brand)}
+.rv{border-top:1px solid var(--line);padding:14px 0}
+.rv .fig svg{max-width:380px}
+.rv .opts{grid-template-columns:repeat(8,1fr);gap:4px}
+.rv .opt{padding:3px;border-radius:8px}
+.rv .opt .num{font-size:15px}.rv .opt .wl{font-size:8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .card{max-width:380px;width:100%}
+input[type=number]{font:inherit;font-size:22px;width:100%;padding:12px;border:2px solid #d0bfff;border-radius:12px;text-align:center}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#212529;color:#fff;padding:10px 18px;border-radius:999px;z-index:60;font-weight:700;font-size:14px}
+.pill{display:inline-block;background:#f1edff;color:var(--brand);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;margin:2px}
+@media (max-width:560px){
+  main{padding:10px}
+  .card{padding:14px}
+  .opts{gap:6px}
+  .opt .num{font-size:22px}
+  .opt .wl{font-size:10px}
+  .kpis{grid-template-columns:1fr 1fr 1fr}
+  .stp span{display:none}
+  .rv .opts{grid-template-columns:repeat(4,1fr)}
+  .rv .opt .wl{font-size:9px}
+}
+</style>
+</head>
+<body>
+<header><a class="hb" href="index.html">🏠 홈</a><h1>🧠 멘사 대비 코스</h1><button class="hb" id="goHome">코스 처음</button></header>
+<main id="view"></main>
+<script>
+/* ================= 기본 도구 ================= */
+const $ = s => document.querySelector(s);
+const view = $('#view');
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const C2 = n => n * (n - 1) / 2;
+const LS = (k, v) => { try{ if(v === undefined){ const s = localStorage.getItem('mensa_' + k); return s ? JSON.parse(s) : null; } localStorage.setItem('mensa_' + k, JSON.stringify(v)); }catch(e){ return null; } };
+const SV = (w, h, b) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+const STK = 'stroke="#2b2b2b" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const f1 = v => (+v).toFixed(1);
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1800); }
+
+/* ================= 도형 ================= */
+const COL = [['빨강','#e03131'],['주황','#f76707'],['노랑','#fab005'],['초록','#2f9e44'],['파랑','#1c7ed6'],['남색','#283a8f'],['보라','#7048e8']];
+const KIND = {c:[0,0], tri:[3,0], sq:[4,45], dia:[4,0], pent:[5,0], hex:[6,30], hept:[7,0], oct:[8,22.5]};
+const KN = {c:'원', tri:'삼각형', sq:'사각형', dia:'마름모', pent:'오각형', hex:'육각형', hept:'칠각형', oct:'팔각형'};
+const SIDE_KIND = {3:'tri', 4:'sq', 5:'pent', 6:'hex', 7:'hept', 8:'oct'};
+function ppts(n, cx, cy, r, rot = 0){ return Array.from({length:n}, (_, i) => { const a = (rot - 90 + 360 * i / n) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }); }
+function polyN(n, cx, cy, r, fill = 'none', rot = 0, stroke = '#2b2b2b', sw = 2.4){
+  return `<polygon points="${ppts(n, cx, cy, r, rot).map(p => p.map(f1).join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+}
+function shp(kind, cx, cy, r, fill = 'none', extraRot = 0, sw = 2.4){
+  const [n, rot] = KIND[kind];
+  if(n === 0) return `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r * .92)}" fill="${fill}" stroke="#2b2b2b" stroke-width="${sw}"/>`;
+  const rr = n === 3 ? r * 1.12 : n === 4 && kind === 'sq' ? r * 1.2 : r;
+  return polyN(n, cx, cy + (n === 3 ? r * .14 : 0), rr, fill, rot + extraRot, '#2b2b2b', sw);
+}
+function starSVG(n, k, cx, cy, r){
+  if(k <= 1) return polyN(n, cx, cy, r);
+  const p = ppts(n, cx, cy, r); let d = '';
+  for(let i = 0; i < n; i++){ const a = p[i], b = p[(i + k) % n]; d += `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`; }
+  return `<path d="${d}" ${STK} stroke-width="1.8"/>`;
+}
+const qBox = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#fff9db" stroke="#f59f00" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${x + w / 2}" y="${y + h / 2 + 14}" font-size="38" font-weight="800" text-anchor="middle" fill="#f59f00">?</text>`;
+const cellBg = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#fafafa" stroke="#dee2e6" stroke-width="1.5"/>`;
+const num = (x, y, t, sz = 40, col = '#212529') => `<text x="${x}" y="${y}" font-size="${sz}" text-anchor="middle" dominant-baseline="central" fill="${col}" font-family="Arial,sans-serif">${t}</text>`;
+const optSV = body => SV(100, 100, body);
+const optNum = t => `<span class="num">${t}</span>`;
+
+/* 수열(가로) 그리기: fs = [(cx,cy,r)=>svg] */
+function seqRow(fs, box = 96, gap = 14){
+  const n = fs.length + 1, W = n * box + (n - 1) * gap;
+  let s = '';
+  fs.forEach((f, i) => { const x = i * (box + gap); s += cellBg(x, 2, box, box) + f(x + box / 2, 2 + box / 2, box * .4); });
+  s += qBox((n - 1) * (box + gap), 2, box, box);
+  return SV(W, box + 4, s);
+}
+function grid3(fn, miss, s = 92, g = 8){
+  const W = 3 * s + 2 * g; let out = '';
+  for(let r = 0; r < 3; r++) for(let c = 0; c < 3; c++){ const x = c * (s + g), y = r * (s + g);
+    out += (r === miss[0] && c === miss[1]) ? qBox(x, y, s, s) : cellBg(x, y, s, s) + fn(r, c, x + s / 2, y + s / 2, s); }
+  return SV(W, W, out);
+}
+
+/* ================= 문제 만들기 공통 ================= */
+function build(gen, nOpt = 8){
+  for(let t = 0; t < 40; t++){
+    const g = gen(); const seen = new Set([g.correct.k]); const w = [];
+    for(const o of g.wrong){ if(o && !seen.has(o.k)){ seen.add(o.k); w.push(o); } if(w.length >= (g.nOpt || nOpt) - 1) break; }
+    if(w.length < 3) continue;
+    const opts = shuffle([g.correct, ...w]);
+    return {type:g.type, q:g.q, fig:g.fig || '', opts, ans:opts.indexOf(g.correct), exp:g.exp};
+  }
+  throw new Error('gen fail');
+}
+const near = (ans, list) => list.map(v => ({k:'n' + v, h:optNum(v)}));
+function numOpts(ans, extra = []){
+  const c = new Set([ans]); const out = [];
+  const cand = shuffle([...extra, ans + 1, ans - 1, ans + 2, ans - 2, ans + 3, ans - 3, ans + 4, ans + 5, ans - 5, ans * 2, -ans, ans + 10]);
+  for(const v of cand){ if(!c.has(v) && Number.isFinite(v)){ c.add(v); out.push(v); } }
+  return out.map(v => ({k:'n' + v, h:optNum(v)}));
+}
+
+/* ================= 1단계: 패턴 인식 ================= */
+// 1) 꼭짓점·변 개수 수열
+function gStar(){
+  if(Math.random() < .55){
+    const n0 = R(5, 6), kf = n => Math.floor((n - 1) / 2), ns = [0,1,2,3].map(i => n0 + i), na = n0 + 4;
+    const o = (n, k) => ({k:`s${n}/${k}`, h:optSV(starSVG(n, k, 50, 50, 40))});
+    const wrong = [[na - 1, kf(na - 1)], [na + 1, kf(na + 1)], [na, 2], [na, kf(na) - 1], [na + 2, kf(na + 2)], [na + 1, 2], [na, 1], [na - 2, kf(na - 2)], [na + 3, kf(na + 3)]]
+      .filter(([n, k]) => k >= 1 && k < n / 2).map(([n, k]) => o(n, k));
+    return {type:'star', q:'규칙에 따라 ? 에 들어갈 그림을 고르세요.', fig:seqRow(ns.map(n => (x, y, r) => starSVG(n, kf(n), x, y, r))),
+      correct:o(na, kf(na)), wrong:shuffle(wrong),
+      exp:`별의 <b>뾰족한 끝(꼭짓점)</b> 수가 ${ns.join(' → ')}개로 1개씩 늘어요. 다음은 <b>${na}개</b>이고, 앞의 별처럼 가장 뾰족하게 그린 별이 답이에요. 꼭짓점은 한 바퀴 돌며 한 번씩만 세세요.`};
+  }
+  const step = pick([1, 1, 2]), n0 = step === 2 ? 3 : R(3, 4), ns = [0,1,2,3].map(i => n0 + i * step), na = n0 + 4 * step;
+  const rot = [0, 15, 30, 45];
+  const o = n => ({k:'p' + n, h:optSV(n === 0 ? shp('c', 50, 50, 38) : polyN(n, 50, 50, 38))});
+  return {type:'star', q:'규칙에 따라 ? 에 들어갈 도형을 고르세요.', fig:seqRow(ns.map((n, i) => (x, y, r) => polyN(n, x, y, r, 'none', rot[i]))),
+    correct:o(na), wrong:shuffle([na - 1, na + 1, na - 2, na + 2, na + 3, na - step, 0].filter(n => n >= 3 || n === 0).map(o)),
+    exp:`변(꼭짓점)의 개수가 ${ns.join(' → ')}개로 ${step}개씩 늘어요. 도형이 돌아가 있어도 개수는 같아요. → <b>${na}각형</b>`};
+}
+
+// 2) 겹치기 연산 + − ⊕
+const SEGS = [[0,0,1,0],[1,0,1,1],[0,1,1,1],[0,0,0,1],[0,0,1,1],[1,0,0,1],[.5,0,.5,1],[0,.5,1,.5],[.5,0,0,.5],[.5,0,1,.5],[1,.5,.5,1],[.5,1,0,.5],'O','o'];
+function segCell(set, x, y, s){
+  return set.map(i => { const g = SEGS[i];
+    if(g === 'O') return `<circle cx="${f1(x + s / 2)}" cy="${f1(y + s / 2)}" r="${f1(s * .38)}" ${STK}/>`;
+    if(g === 'o') return `<circle cx="${f1(x + s / 2)}" cy="${f1(y + s / 2)}" r="${f1(s * .1)}" fill="#2b2b2b"/>`;
+    return `<line x1="${f1(x + g[0] * s)}" y1="${f1(y + g[1] * s)}" x2="${f1(x + g[2] * s)}" y2="${f1(y + g[3] * s)}" ${STK}/>`; }).join('');
+}
+const OPS = {'+':(a, b) => [...new Set([...a, ...b])], '−':(a, b) => a.filter(x => !b.includes(x)), '⊕':(a, b) => [...a.filter(x => !b.includes(x)), ...b.filter(x => !a.includes(x))]};
+const OPEXP = {'+':'<b>+</b> : 두 그림을 그대로 겹쳐요(합치기).', '−':'<b>−</b> : 앞 그림에서 뒤 그림과 겹치는 선을 지워요(빼기).', '⊕':'<b>⊕</b> : 겹치는 선은 사라지고 한쪽에만 있는 선만 남아요(서로 다른 것만).'};
+function pairSets(){
+  const U = shuffle([...Array(14).keys()]); const a = U.slice(0, R(3, 5)); const ov = shuffle(a).slice(0, R(1, 2));
+  const rest = U.filter(x => !a.includes(x)); const b = [...ov, ...rest.slice(0, R(2, 3))]; return [a, b];
+}
+const skey = s => 'g' + [...s].sort((x, y) => x - y).join('.');
+function gOverlay(){
+  const op = pick(['+', '−', '⊕']), other = pick(Object.keys(OPS).filter(x => x !== op));
+  const rows = shuffle([[op, ...pairSets()], [other, ...pairSets()]]); const [A, B] = pairSets();
+  const s = 78, H = 3 * (s + 18);
+  const rowSvg = (y, o, a, b, c) => cellBg(0, y, s, s) + segCell(a, 0, y, s) + num(s + 24, y + s / 2, o, 30) + cellBg(s + 48, y, s, s) + segCell(b, s + 48, y, s)
+    + num(2 * s + 72, y + s / 2, '=', 30) + (c ? cellBg(2 * s + 96, y, s, s) + segCell(c, 2 * s + 96, y, s) : qBox(2 * s + 96, y, s, s));
+  let fig = ''; rows.forEach((r, i) => { fig += rowSvg(i * (s + 18), r[0], r[1], r[2], OPS[r[0]](r[1], r[2])); }); fig += rowSvg(2 * (s + 18), op, A, B, null);
+  const ans = OPS[op](A, B); const o = set => ({k:skey(set), h:optSV(segCell(set, 8, 8, 84))});
+  const tog = set => { const t = R(0, 13); return set.includes(t) ? set.filter(x => x !== t) : [...set, t]; };
+  const inter = A.filter(x => B.includes(x));
+  const wrong = [OPS['+'](A, B), OPS['⊕'](A, B), OPS['−'](A, B), OPS['−'](B, A), inter, tog(ans), tog(ans), tog(ans), A, B, tog(tog(ans))].filter(x => x.length).map(o);
+  return {type:'overlay', q:'기호마다 정해진 규칙이 있어요. ? 에 들어갈 그림을 고르세요.', fig:SV(3 * s + 100, H, fig), correct:o(ans), wrong:shuffle(wrong),
+    exp:`${OPEXP[op]} 위의 예시 줄에서 같은 기호가 어떻게 작동하는지 먼저 확인하세요. 테두리 선도 '선 하나'로 계산해요.`};
+}
+
+// 3) 3×3 행렬 (모양 순환 + 무지개 색)
+function gMatrix(){
+  const kinds = shuffle(['c', 'tri', 'sq', 'pent', 'hex', 'dia']).slice(0, 3), cs = R(0, 6), dr = pick([1, 2, 3]), sr = pick([1, 2]);
+  const cell = (r, c) => ({s:kinds[(c + sr * r) % 3], col:(cs + c + dr * r) % 7});
+  const miss = Math.random() < .5 ? [2, 2] : [R(0, 2), R(0, 2)];
+  const fig = grid3((r, c, x, y, s) => { const v = cell(r, c); return shp(v.s, x, y, s * .3, COL[v.col][1]); }, miss);
+  const ok = cell(...miss); const o = (s, col) => ({k:s + col, h:optSV(shp(s, 50, 50, 30, COL[(col + 7) % 7][1]))});
+  const wrong = []; for(const d of [1, -1, 2, -2, 3]) wrong.push(o(ok.s, (ok.col + d + 7) % 7));
+  kinds.filter(k => k !== ok.s).forEach(k => { wrong.push(o(k, ok.col)); wrong.push(o(k, (ok.col + 1) % 7)); });
+  wrong.push(o(pick(['hept', 'oct', 'star' in KIND ? 'c' : 'c']), ok.col));
+  return {type:'matrix', q:'? 에 들어갈 알맞은 것을 고르세요.', fig, correct:o(ok.s, ok.col), wrong:shuffle(wrong),
+    exp:`<b>모양</b>: 가로줄마다 ${kinds.map(k => KN[k]).join('·')}가 한 번씩 나오고, 줄이 바뀔 때 ${sr}칸씩 밀려요.<br><b>색</b>: 가로로 무지개 순서(빨주노초파남보)로 한 칸씩, 다음 줄은 ${dr}칸 뒤 색에서 시작해요.<br>→ <b>${COL[ok.col][0]} ${KN[ok.s]}</b>. 모양과 색을 <u>따로따로</u> 풀면 쉬워요.`};
+}
+
+// 4) 개수 + 위치 동시 규칙
+function frame(cnt, pos, cx, cy, sc = 1){
+  const w = 70 * sc, h = 50 * sc; let s = `<rect x="${f1(cx - w / 2)}" y="${f1(cy - h / 2)}" width="${f1(w)}" height="${f1(h)}" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>`;
+  const inside = pos === 'in'; const tw = inside ? w - 22 * sc : w; const x0 = cx - w / 2 + (inside ? 22 * sc : 0);
+  for(let i = 0; i < cnt; i++){ const tx = x0 + tw * (i + 1) / (cnt + 1); s += polyN(3, tx, cy + 2 * sc, 9 * sc, 'none', 0, '#2b2b2b', 2.4); }
+  const dx = pos === 'L' ? cx - w / 2 - 14 * sc : pos === 'R' ? cx + w / 2 + 14 * sc : cx - w / 2 + 12 * sc;
+  return s + `<circle cx="${f1(dx)}" cy="${f1(cy)}" r="${f1(7 * sc)}" fill="#1b2a4a"/>`;
+}
+function gPos(){
+  const cyc = shuffle([1, 2, 3]); const pc = pick([['L', 'in', 'R', 'in'], ['L', 'R', 'in'], ['in', 'L', 'in', 'R']]);
+  const N = 5, at = i => [cyc[i % 3], pc[i % pc.length]];
+  const bw = 120; let fig = '';
+  for(let i = 0; i < N; i++) fig += frame(...at(i), i * bw + 60, 40);
+  fig += qBox(N * bw + 14, 6, 92, 68);
+  const [ac, ap] = at(N); const o = (c, p) => ({k:c + p, h:optSV(frame(c, p, 50, 50, .95))});
+  const wrong = []; for(const c of [1, 2, 3, 4]) for(const p of ['L', 'in', 'R']) if(!(c === ac && p === ap)) wrong.push(o(c, p));
+  const PN = {L:'왼쪽 바깥', R:'오른쪽 바깥', in:'상자 안'};
+  return {type:'pos', q:'규칙에 따라 ? 에 들어갈 그림을 고르세요.', fig:SV(N * bw + 110, 80, fig), correct:o(ac, ap), wrong:shuffle(wrong),
+    exp:`규칙이 <b>두 개</b> 섞여 있어요.<br>① 삼각형 개수: ${cyc.join(' → ')} 반복 → ${ac}개<br>② 점 위치: ${pc.map(p => PN[p]).join(' → ')} 반복 → ${PN[ap]}<br>속성(개수·위치·색)을 하나씩 떼어서 보세요.`};
+}
+
+// 5) 대칭 완성
+function segsDraw(list, ox, oy, u, col = '#2b2b2b'){ return list.map(([a, b, c, d]) => `<line x1="${f1(ox + a * u)}" y1="${f1(oy + b * u)}" x2="${f1(ox + c * u)}" y2="${f1(oy + d * u)}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>`).join(''); }
+const segK = ([a, b, c, d]) => (a < c || (a === c && b <= d)) ? `${a},${b},${c},${d}` : `${c},${d},${a},${b}`;
+const setK = l => 'm' + [...new Set(l.map(segK))].sort().join('|');
+function halfFig(){
+  const cand = [];
+  for(let x = 0; x <= 2; x++) for(let y = 0; y <= 4; y++) for(const [dx, dy] of [[1,0],[0,1],[1,1],[1,-1]]){ const X = x + dx, Y = y + dy; if(X <= 2 && Y >= 0 && Y <= 4) cand.push([x, y, X, Y]); }
+  for(let t = 0; t < 50; t++){ const s = shuffle(cand).slice(0, R(5, 7)); if(s.filter(q => !(q[0] === 2 && q[2] === 2)).length >= 4) return s; }
+  return shuffle(cand).slice(0, 6);
+}
+const mirX = l => l.map(([a, b, c, d]) => [4 - a, b, 4 - c, d]);
+function gMirror(){
+  const ex = halfFig(), H = halfFig(); const u = 22;
+  const half = (l, ox, oy) => `<line x1="${ox + 2 * u}" y1="${oy - 6}" x2="${ox + 2 * u}" y2="${oy + 4 * u + 6}" stroke="#4dabf7" stroke-width="1.5" stroke-dasharray="4 4"/>` + segsDraw(l, ox, oy, u);
+  let fig = cellBg(0, 0, 110, 110) + half(ex, 11, 11) + num(140, 55, '→', 28, '#868e96') + cellBg(170, 0, 110, 110) + segsDraw([...ex, ...mirX(ex)], 181, 11, u);
+  fig += cellBg(0, 130, 110, 110) + half(H, 11, 141) + num(140, 185, '→', 28, '#868e96') + qBox(170, 130, 110, 110);
+  const full = [...H, ...mirX(H)]; const o = l => ({k:setK(l), h:optSV(segsDraw(l, 6, 6, 22))});
+  const mirrored = mirX(H).filter(q => !(q[0] === 2 && q[2] === 2));
+  const drop = i => [...H, ...mirrored.filter((_, j) => j !== i)];
+  const flipY = l => l.map(([a, b, c, d]) => [a, 4 - b, c, 4 - d]);
+  const wrong = [drop(0), drop(1), [...H, ...mirX(H).map(([a, b, c, d]) => [a, 4 - b, c, 4 - d])], [...H, ...H.map(([a, b, c, d]) => [a + 2, b, c + 2, d])], [...H, ...flipY(mirX(H))], [...flipY(H), ...mirX(H)], [...full, [0, 0, 1, 1]], [...full, [3, 4, 4, 3]]];
+  return {type:'mirror', q:'왼쪽 반쪽 그림을 파란 점선을 기준으로 완성하면 어떤 모양이 될까요?', fig:SV(280, 240, fig), correct:o(full), wrong:shuffle(wrong.map(o)),
+    exp:'파란 점선(대칭축)을 기준으로 <b>접었을 때 겹치도록</b> 좌우를 똑같이 그려요. 축 위에 있는 선은 그대로 하나만 남고, 축에서 먼 선일수록 반대편에서도 멀리 그려져요. 선 하나씩 짝을 찾아 지워 가며 확인하세요.'};
+}
+
+// 6) 2×2 변환
+const RULES = {LR:[(i, j) => [2 - i, j], '좌우 뒤집기'], UD:[(i, j) => [i, 2 - j], '위아래 뒤집기'], R180:[(i, j) => [2 - i, 2 - j], '180° 돌리기'], R90:[(i, j) => [2 - j, i], '시계 방향 90° 돌리기']};
+function items3(){ const pos = shuffle([...Array(9).keys()]).filter(p => p !== 4).slice(0, 3); const ks = shuffle(['c', 'tri', 'sq', 'pent', 'dia', 'hex']).slice(0, 3); const cs = shuffle([0, 2, 3, 4, 6]).slice(0, 3);
+  return pos.map((p, n) => ({i:p % 3, j:Math.floor(p / 3), k:ks[n], c:cs[n]})); }
+const applyR = (it, r) => it.map(o => { const [i, j] = RULES[r][0](o.i, o.j); return {...o, i, j}; });
+const itK = it => 'q' + it.map(o => `${o.k}${o.c}@${o.i}${o.j}`).sort().join('|');
+function quad(it, x, y, s){ return it.map(o => shp(o.k, x + s * (o.i + .5) / 3, y + s * (o.j + .5) / 3, s * .12, COL[o.c][1])).join(''); }
+function gTwo(){
+  let rule, TL; for(let t = 0; t < 20; t++){ rule = pick(Object.keys(RULES)); TL = items3(); const others = Object.keys(RULES).filter(r => r !== rule); if(others.every(r => itK(applyR(TL, r)) !== itK(applyR(TL, rule)))) break; }
+  let BL; for(let t = 0; t < 30; t++){ BL = items3(); const vs = Object.keys(RULES).map(r => itK(applyR(BL, r))); if(new Set(vs).size === 4 && !vs.includes(itK(BL))) break; }
+  const s = 140; let fig = `<rect x="0" y="0" width="${2 * s}" height="${2 * s}" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><line x1="${s}" y1="0" x2="${s}" y2="${2 * s}" stroke="#2b2b2b" stroke-width="2"/><line x1="0" y1="${s}" x2="${2 * s}" y2="${s}" stroke="#2b2b2b" stroke-width="2"/>`;
+  fig += quad(TL, 0, 0, s) + quad(applyR(TL, rule), s, 0, s) + quad(BL, 0, s, s) + num(s * 1.5, s * 1.5, '?', 44, '#f59f00');
+  const ans = applyR(BL, rule); const o = it => ({k:itK(it), h:optSV(`<rect x="4" y="4" width="92" height="92" fill="#fff" stroke="#ced4da"/>` + quad(it, 4, 4, 92))});
+  const recol = it => { const cs = it.map(x => x.c); return it.map((x, n) => ({...x, c:cs[(n + 1) % 3]})); };
+  const reshape = it => { const ks = it.map(x => x.k); return it.map((x, n) => ({...x, k:ks[(n + 1) % 3]})); };
+  const wrong = [...Object.keys(RULES).filter(r => r !== rule).map(r => applyR(BL, r)), BL, recol(ans), reshape(ans), recol(applyR(BL, pick(Object.keys(RULES)))), reshape(BL)];
+  return {type:'two', q:'위 두 칸의 관계를 아래 두 칸에도 똑같이 적용하세요. ? 에 들어갈 그림은?', fig:SV(2 * s, 2 * s, fig), correct:o(ans), wrong:shuffle(wrong.map(o)),
+    exp:`왼쪽 위 → 오른쪽 위는 <b>${RULES[rule][1]}</b>예요. 같은 변환을 왼쪽 아래 칸에 적용해요. 모양과 색은 그대로 두고 <b>위치</b>만 옮겨야 해요. 한 도형만 골라 '어디서 어디로 갔는지' 추적하면 빨라요.`};
+}
+
+// 7) 4×4 대각선 순환
+function hv(h, v, cx, cy, s){ let o = ''; const w = s * .7;
+  for(let i = 0; i < h; i++){ const y = cy + (i - (h - 1) / 2) * s * .17; o += `<rect x="${f1(cx - w / 2)}" y="${f1(y - s * .04)}" width="${f1(w)}" height="${f1(s * .08)}" fill="#111"/>`; }
+  for(let i = 0; i < v; i++){ const x = cx + (i - (v - 1) / 2) * s * .16; o += `<line x1="${f1(x)}" y1="${f1(cy - s * .4)}" x2="${f1(x)}" y2="${f1(cy + s * .4)}" stroke="#e03131" stroke-width="${f1(s * .03)}"/>`; }
+  return o; }
+function gDiag(){
+  const pairs = []; for(let h = 1; h <= 3; h++) for(let v = 1; v <= 3; v++) pairs.push([h, v]);
+  const seq = [...shuffle(pairs).slice(0, 3), null]; const dir = pick([1, -1]); const at = (r, c) => seq[((r + dir * c) % 4 + 8) % 4];
+  let miss; do{ miss = [R(0, 3), R(0, 3)]; }while(!at(...miss));
+  const s = 70; let fig = '';
+  for(let r = 0; r < 4; r++) for(let c = 0; c < 4; c++){ const x = c * s, y = r * s; if(r === miss[0] && c === miss[1]){ fig += qBox(x + 4, y + 4, s - 8, s - 8); continue; } const v = at(r, c); if(v) fig += hv(v[0], v[1], x + s / 2, y + s / 2, s); }
+  const ok = at(...miss); const o = p => ({k:'d' + p.join(), h:optSV(hv(p[0], p[1], 50, 50, 90))});
+  return {type:'diag', q:'규칙에 따라 ? 에 들어갈 그림을 고르세요.', fig:SV(4 * s, 4 * s, fig), correct:o(ok), wrong:shuffle(pairs.filter(p => p.join() !== ok.join()).map(o)),
+    exp:`같은 그림이 <b>${dir === 1 ? '↙ (오른쪽 위 → 왼쪽 아래)' : '↘ (왼쪽 위 → 오른쪽 아래)'} 대각선</b>을 따라 놓여요. 빈칸도 하나의 '그림'으로 순서에 들어가요. ? 칸과 같은 대각선 위의 그림을 찾으면 끝! → 검은 줄 ${ok[0]}개, 빨간 줄 ${ok[1]}개`};
+}
+
+/* ================= 2단계: 논리 사고 ================= */
+function gNumMat(){
+  const t = pick(['rowsum', 'colsub', 'magic', 'rowmul', 'colsum']); let M, exp;
+  if(t === 'rowsum'){ const tc = R(0, 2); M = [0,1,2].map(() => { const a = R(1, 12), b = R(1, 12); const r = [a, b]; r.splice(tc, 0, a + b); return r; }); exp = `가로줄마다 <b>${tc + 1}번째 수 = 나머지 두 수의 합</b>이에요.`; }
+  else if(t === 'colsub'){ const top = [0,1,2].map(() => R(6, 16)), mid = [0,1,2].map(() => R(1, 12)); M = [top, mid, top.map((v, i) => v - mid[i])]; exp = '세로줄마다 <b>맨 위 − 가운데 = 맨 아래</b>예요. 답이 음수(−)일 수도 있어요.'; }
+  else if(t === 'colsum'){ const a = [0,1,2].map(() => R(1, 9)), b = [0,1,2].map(() => R(1, 9)); M = [a, b, a.map((v, i) => v + b[i])]; exp = '세로줄마다 <b>위 + 가운데 = 아래</b>예요.'; }
+  else if(t === 'rowmul'){ M = [0,1,2].map(() => { const a = R(2, 7), b = R(2, 6); return [a, b, a * b]; }); exp = '가로줄마다 <b>첫째 × 둘째 = 셋째</b>예요.'; }
+  else { let L = [[2,7,6],[9,5,1],[4,3,8]]; const k = R(0, 3); for(let i = R(0, 3); i > 0; i--) L = L[0].map((_, c) => L.map(r => r[c]).reverse()); if(Math.random() < .5) L = L.map(r => r.slice().reverse()); M = L.map(r => r.map(v => v + k)); exp = `<b>마방진</b>이에요. 가로·세로·대각선 세 수의 합이 모두 <b>${15 + 3 * k}</b>로 같아요.`; }
+  const mr = R(0, 2), mc = R(0, 2), ans = M[mr][mc];
+  let fig = ''; M.forEach((row, r) => row.forEach((v, c) => { fig += (r === mr && c === mc) ? num(60 + c * 110, 45 + r * 80, '?', 46, '#f59f00') : num(60 + c * 110, 45 + r * 80, v, 46); }));
+  return {type:'nummat', q:'? 에 들어갈 수를 고르세요.', fig:SV(340, 250, fig), correct:{k:'n' + ans, h:optNum(ans)}, wrong:numOpts(ans), exp:exp + ` → <b>${ans}</b><br>가로 → 세로 → 대각선 순서로 합·차·곱을 빠르게 확인하세요.`};
+}
+
+const BK = ['sq', 'tri', 'c', 'dia'], BC = {sq:'#fab005', tri:'#1c7ed6', c:'#e03131', dia:'#2f9e44'};
+function pileSVG(list, cx, baseY, s = 12){ // 쌓아 그리기 (아래부터)
+  let o = ''; const per = 3;
+  list.forEach((k, n) => { const row = Math.floor(n / per), inRow = Math.min(per, list.length - row * per), col = n % per;
+    const x = cx + (col - (inRow - 1) / 2) * s * 2.3, y = baseY - s - row * s * 2.3; o += shp(k, x, y, s, BC[k], 0, 1.6); });
+  return o; }
+function scaleSVG(ox, L, Rr, label){
+  const cx = ox + 120; let s = `<line x1="${cx}" y1="40" x2="${cx}" y2="250" stroke="#111" stroke-width="5"/><rect x="${cx - 55}" y="250" width="110" height="8" fill="#111"/>`;
+  s += `<rect x="${cx - 100}" y="60" width="200" height="7" fill="#111"/><circle cx="${cx}" cy="63" r="8" fill="#fff" stroke="#111" stroke-width="3"/>`;
+  for(const [dx, lst] of [[-75, L], [75, Rr]]){ const px = cx + dx;
+    s += `<line x1="${px}" y1="67" x2="${px - 38}" y2="185" stroke="#111" stroke-width="2"/><line x1="${px}" y1="67" x2="${px + 38}" y2="185" stroke="#111" stroke-width="2"/>`;
+    s += `<path d="M${px - 42} 185 Q${px} 225 ${px + 42} 185 Z" fill="#fff" stroke="#111" stroke-width="3"/>`;
+    s += lst === '?' ? num(px, 160, '?', 34, '#9c36b5') : pileSVG(lst, px, 186, 11); }
+  return s + `<text x="${cx}" y="285" font-size="20" text-anchor="middle" fill="#333">${label}</text>`;
+}
+function gBalance(){
+  for(let t = 0; t < 200; t++){
+    const w = {}; shuffle([1, 2, 3, 4]).forEach((v, i) => w[BK[i]] = v);
+    const P = pick(BK.filter(k => w[k] >= 2)); const others = BK.filter(k => k !== P);
+    const combos = []; for(const a of others) for(const b of others){ if(w[a] + w[b] === w[P] && a <= b) combos.push([a, b]); for(const c of others) if(w[a] + w[b] + w[c] === w[P] && a <= b && b <= c) combos.push([a, b, c]); }
+    if(!combos.length) continue; const Q = pick(combos);
+    const F = pick(BK); const E = Array.from({length:R(1, 2)}, () => pick(BK));
+    const ord = l => l.slice().sort((a, b) => BK.indexOf(a) - BK.indexOf(b));
+    const ans = ord([...Q, ...E]), W = l => l.reduce((s, k) => s + w[k], 0), target = W(ans);
+    const o = l => ({k:'b' + ord(l).join(','), h:optSV(pileSVG(ord(l), 50, 92, 11))});
+    const wrong = []; for(let n = 0; n < 80 && wrong.length < 12; n++){ const l = Array.from({length:R(2, 4)}, () => pick(BK)); if(W(l) !== target) wrong.push(o(l)); }
+    const fig = SV(500, 300, scaleSVG(0, [...E, P], '?', '저울 A') + scaleSVG(255, ord([F, P]), ord([F, ...Q]), '저울 B'));
+    return {type:'balance', q:'두 저울은 모두 수평이에요. 저울 A의 ? 에 올려야 수평이 되는 것은?', fig, correct:o(ans), wrong,
+      exp:`저울 B 양쪽에 똑같이 있는 것을 지우면 <b>${KN[P] || P} 1개 = ${Q.map(k => KN[k]).join(' + ')}</b>이 남아요. 저울 A의 ${KN[P]}을(를) 이것으로 바꿔 넣으면 답! <br>양쪽에서 <u>같은 것 지우기 → 관계식 → 바꿔 넣기</u> 3단계로 푸세요. (마름모=초록, 원=빨강, 세모=파랑, 네모=노랑)`};
+  }
+  return gBalance();
+}
+
+function gSeq(){
+  const t = pick(['ar', 'geo', 'alt', 'd2', 'fib', 'sq']); let s, ans, exp;
+  if(t === 'ar'){ const a = R(1, 20), d = pick([3, 4, 6, 7, -3, -4]); s = [0,1,2,3,4].map(i => a + d * i + (d < 0 ? 30 : 0)); ans = s[4] + d; exp = `${d > 0 ? '+' : ''}${d}씩 일정하게 변해요.`; }
+  else if(t === 'geo'){ const a = R(1, 3), r = pick([2, 3]); s = [0,1,2,3,4].map(i => a * r ** i); ans = s[4] * r; exp = `×${r}씩 커져요.`; }
+  else if(t === 'alt'){ const a = R(1, 9), b = R(20, 30), d1 = R(2, 4), d2 = -R(1, 3); s = [a, b, a + d1, b + d2, a + 2 * d1, b + 2 * d2]; ans = a + 3 * d1; exp = `홀수 번째(${a}, ${a + d1}, ${a + 2 * d1}…)와 짝수 번째 수열 두 개가 번갈아 나와요.`; }
+  else if(t === 'd2'){ const a = R(1, 9), d = R(1, 3); s = [a]; for(let i = 0; i < 4; i++) s.push(s[i] + d + i); ans = s[4] + d + 4; exp = `차이가 ${d}, ${d + 1}, ${d + 2}…로 1씩 커져요(차이의 차이).`; }
+  else if(t === 'fib'){ const a = R(1, 4), b = R(1, 5); s = [a, b]; for(let i = 2; i < 6; i++) s.push(s[i - 1] + s[i - 2]); ans = s[4] + s[5]; exp = '앞의 두 수를 더하면 다음 수예요.'; }
+  else { const k = R(0, 3); s = [1,2,3,4,5].map(i => i * i + k); ans = 36 + k; exp = `제곱수(1, 4, 9, 16, 25…)${k ? `에 ${k}를 더한 수` : ''}예요.`; }
+  const fs = s.map(v => (x, y) => num(x, y, v, 30));
+  return {type:'seq', q:'규칙에 따라 ? 에 들어갈 수를 고르세요.', fig:seqRow(fs, 70, 8), correct:{k:'n' + ans, h:optNum(ans)}, wrong:numOpts(ans), exp:exp + ` → <b>${ans}</b><br>순서: ① 차이 ② 차이의 차이 ③ 곱하기 ④ 두 수열 섞임 ⑤ 앞 두 수 합`};
+}
+
+/* ================= 3단계: 종합 인지 ================= */
+function gTri(){
+  const k = R(1, 4), h = Math.random() < .45 ? 1 : 0; const cnt = (h + 1) * C2(k + 2);
+  const A = [150, 15], BL = [20, 195], BR = [280, 195]; let s = `<polygon points="${A} ${BL} ${BR}" ${STK}/>`;
+  for(let i = 1; i <= k; i++){ const x = 20 + 260 * i / (k + 1) + R(-12, 12); s += `<line x1="150" y1="15" x2="${x}" y2="195" ${STK}/>`; }
+  if(h){ const y = 120, t = (y - 15) / 180; s += `<line x1="${f1(150 - 130 * t)}" y1="${y}" x2="${f1(150 + 130 * t)}" y2="${y}" ${STK}/>`; }
+  return {type:'tri', q:'아래 그림에서 크고 작은 삼각형은 모두 몇 개일까요?', fig:SV(300, 210, s), correct:{k:'n' + cnt, h:optNum(cnt)}, wrong:numOpts(cnt, [C2(k + 2), cnt - k, cnt + k + 1]),
+    exp:`꼭짓점에서 내려온 선이 양옆 변까지 <b>${k + 2}개</b>예요. 그중 2개를 고르면 삼각형 하나 → ${k + 2}×${k + 1}÷2 = <b>${C2(k + 2)}개</b>${h ? `. 가로선이 있어 밑변이 2층이니 ×2 = <b>${cnt}개</b>` : ''}.<br>공식: 선 n개 → n×(n−1)÷2 (층 수만큼 곱하기)`};
+}
+function gRect(){
+  const sqOnly = Math.random() < .3; let m, n, cnt, exp;
+  if(sqOnly){ n = R(2, 4); m = n; cnt = 0; for(let i = 1; i <= n; i++) cnt += (n - i + 1) ** 2; exp = `정사각형만 세요: 1칸짜리 ${n * n}개 + 2×2 ${(n - 1) ** 2}개${n > 2 ? ` + 3×3 ${(n - 2) ** 2}개` : ''}${n > 3 ? ' + 4×4 1개' : ''} = <b>${cnt}개</b>`; }
+  else { m = R(1, 3); n = R(2, 4); cnt = C2(m + 1) * C2(n + 1); exp = `가로선 ${m + 1}개 중 2개 × 세로선 ${n + 1}개 중 2개 = ${C2(m + 1)} × ${C2(n + 1)} = <b>${cnt}개</b><br>공식: (가로선 고르기) × (세로선 고르기)`; }
+  const u = Math.min(60, 260 / n); let s = '';
+  for(let i = 0; i <= m; i++) s += `<line x1="10" y1="${10 + i * u}" x2="${10 + n * u}" y2="${10 + i * u}" ${STK}/>`;
+  for(let j = 0; j <= n; j++) s += `<line x1="${10 + j * u}" y1="10" x2="${10 + j * u}" y2="${10 + m * u}" ${STK}/>`;
+  return {type:'rect', q:`아래 그림에 들어 있는 크고 작은 ${sqOnly ? '정사각형' : '사각형'}은 모두 몇 개일까요?`, fig:SV(20 + n * u, 20 + m * u, s), correct:{k:'n' + cnt, h:optNum(cnt)}, wrong:numOpts(cnt, [m * n, cnt - m * n, cnt + n]), exp};
+}
+const SC = [['빨강','#e03131'],['파랑','#1c7ed6'],['초록','#2f9e44'],['노랑','#f2b705'],['보라','#9c36b5'],['검정','#111111'],['주황','#f76707']];
+function gStroop(){
+  const words = Array.from({length:5}, () => { const wd = pick(SC); let ink; do{ ink = pick(SC); }while(ink === wd); return {wd:wd[0], ink}; });
+  const ans = words.map(w => w.ink[0]);
+  let fig = ''; words.forEach((w, i) => fig += `<text x="150" y="${48 + i * 56}" font-size="42" font-weight="800" text-anchor="middle" fill="${w.ink[1]}">${w.wd}</text>`);
+  const o = l => ({k:'w' + l.join(), h:`<div class="wl">${l.map(t => `<div style="color:${pick(SC)[1]}">${t}</div>`).join('')}</div>`});
+  const swap = (l, i) => { const c = l.slice(); let v; do{ v = pick(SC)[0]; }while(v === c[i]); c[i] = v; return c; };
+  const wrong = [words.map(w => w.wd), swap(ans, R(0, 4)), swap(ans, R(0, 4)), swap(swap(ans, R(0, 4)), R(0, 4)), [...ans.slice(0, 2), ...words.slice(2).map(w => w.wd)], swap(ans, 0), swap(ans, 4), swap(words.map(w => w.wd), 2)];
+  return {type:'stroop', q:'글자가 뜻하는 색과 실제 색이 달라요. 글자의 <u>색깔</u> 순서를 바르게 적은 것은?', fig:SV(300, 290, fig), correct:o(ans), wrong:shuffle(wrong.map(o)),
+    exp:`글자는 읽지 말고 <b>잉크 색</b>만 보세요: ${ans.join(' → ')}<br>요령: 보기의 <b>첫 단어</b>만 먼저 비교해서 틀린 보기를 지우고, 남은 보기만 둘째·셋째 단어로 비교(소거법).`};
+}
+function gPolyCount(){
+  const target = pick([5, 6, 7, 8]); const pool = [4, 5, 6, 7, 8]; let cnt = 0; let s = '';
+  for(let r = 0; r < 4; r++) for(let c = 0; c < 6; c++){ const n = Math.random() < .3 ? target : pick(pool); if(n === target) cnt++; s += polyN(n, 30 + c * 58, 30 + r * 58, 23, 'none', R(0, 40), '#37474f', 2.2); }
+  const nm = {5:'오각형', 6:'육각형', 7:'칠각형', 8:'팔각형'}[target];
+  return {type:'poly', q:`아래 그림에서 ${nm}은 모두 몇 개일까요?`, fig:SV(350, 235, s), correct:{k:'n' + cnt, h:optNum(cnt)}, wrong:numOpts(cnt),
+    exp:`${nm}(꼭짓점 ${target}개)은 <b>${cnt}개</b>예요.<br>요령: 줄마다 손가락으로 짚으며 세고, 비슷한 육각형·칠각형·팔각형은 <b>꼭짓점 수</b>로 구분해요. 기울어진 도형도 꼭짓점 수는 같아요.`};
+}
+// 전개도 판정: 정육면체를 굴리며 바닥 면 기록
+function isNet(cells){
+  const has = (x, y) => cells.some(c => c[0] === x && c[1] === y);
+  if(cells.some(([x, y]) => has(x + 1, y) && has(x, y + 1) && has(x + 1, y + 1))) return false;
+  const st = new Map(); const start = cells[0]; const stack = [[start, {U:1, D:0, N:2, S:3, E:4, W:5}]]; const seen = new Set([start.join()]); const faces = [];
+  while(stack.length){ const [[x, y], o] = stack.pop(); faces.push(o.D);
+    for(const [dx, dy, f] of [[1, 0, o => ({...o, D:o.E, E:o.U, U:o.W, W:o.D})], [-1, 0, o => ({...o, D:o.W, W:o.U, U:o.E, E:o.D})], [0, 1, o => ({...o, D:o.S, S:o.U, U:o.N, N:o.D})], [0, -1, o => ({...o, D:o.N, N:o.U, U:o.S, S:o.D})]]){
+      const k = (x + dx) + ',' + (y + dy); if(has(x + dx, y + dy) && !seen.has(k)){ seen.add(k); stack.push([[x + dx, y + dy], f(o)]); } } }
+  return new Set(faces).size === 6;
+}
+const normC = cs => { const mx = Math.min(...cs.map(c => c[0])), my = Math.min(...cs.map(c => c[1])); return cs.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[1] - b[1] || a[0] - b[0]); };
+const canon = cs => { const ts = [c => c, ([x, y]) => [-x, y], ([x, y]) => [x, -y], ([x, y]) => [-x, -y], ([x, y]) => [y, x], ([x, y]) => [-y, x], ([x, y]) => [y, -x], ([x, y]) => [-y, -x]]; return ts.map(t => JSON.stringify(normC(cs.map(t)))).sort()[0]; };
+function randHex(){ const cs = [[0, 0]]; while(cs.length < 6){ const [x, y] = pick(cs); const [dx, dy] = pick([[1,0],[-1,0],[0,1],[0,-1]]); if(!cs.some(c => c[0] === x + dx && c[1] === y + dy)) cs.push([x + dx, y + dy]); } return normC(cs); }
+function netSVG(cs){ const W = Math.max(...cs.map(c => c[0])) + 1, H = Math.max(...cs.map(c => c[1])) + 1; const u = Math.min(84 / W, 84 / H); const ox = 50 - W * u / 2, oy = 50 - H * u / 2;
+  return optSV(cs.map(([x, y]) => `<rect x="${f1(ox + x * u)}" y="${f1(oy + y * u)}" width="${f1(u)}" height="${f1(u)}" fill="#fff" stroke="#333" stroke-width="1.6"/>`).join('')); }
+function gNet(){
+  const findNot = Math.random() < .7; const good = new Map(), bad = new Map();
+  for(let t = 0; t < 4000 && (good.size < 8 || bad.size < 8); t++){ const h = randHex(); const W = Math.max(...h.map(c => c[0])) + 1, H = Math.max(...h.map(c => c[1])) + 1; if(Math.max(W, H) > 5) continue; const k = canon(h); (isNet(h) ? good : bad).has(k) || (isNet(h) ? good : bad).set(k, h); }
+  const badNo2x2 = [...bad.values()].filter(h => !h.some(([x, y]) => [[1,0],[0,1],[1,1]].every(([a, b]) => h.some(c => c[0] === x + a && c[1] === y + b))));
+  const G = shuffle([...good.values()]), B = shuffle(badNo2x2.length >= 7 ? badNo2x2 : [...bad.values()]);
+  const o = h => ({k:'h' + canon(h), h:netSVG(h)});
+  const ex = '<rect x="10" y="50" width="160" height="40" fill="none" stroke="#333" stroke-width="2"/>' + [50, 90, 130].map(x => `<line x1="${x}" y1="50" x2="${x}" y2="90" stroke="#333" stroke-width="2"/>`).join('') + '<rect x="90" y="10" width="40" height="40" fill="none" stroke="#333" stroke-width="2"/><rect x="90" y="90" width="40" height="40" fill="none" stroke="#333" stroke-width="2"/>'
+    + num(205, 70, '→', 30, '#333') + `<polygon points="270,25 310,45 270,65 230,45" fill="#eee" stroke="#333" stroke-width="2"/><polygon points="230,45 270,65 270,110 230,90" fill="#ccc" stroke="#333" stroke-width="2"/><polygon points="270,65 310,45 310,90 270,110" fill="#ddd" stroke="#333" stroke-width="2"/>`;
+  const tips = '<br>판단 요령: ① 2×2 네모 덩어리 ✕ ② 한 줄에 5칸 이상 ✕ ③ 한 줄 4칸이면 남은 2칸이 <u>위·아래로 하나씩</u> ④ 머릿속에서 한 면을 바닥에 두고 접어 겹치는 면이 있는지 확인. (정육면체 전개도는 모두 11가지)';
+  if(findNot) return {type:'net', q:'다음 중 정육면체의 전개도가 <u>아닌</u> 것은?', fig:SV(320, 140, ex), correct:o(B[0]), wrong:G.slice(0, 7).map(o), exp:'접었을 때 두 면이 겹치는(빈 면이 생기는) 것이 답이에요.' + tips};
+  return {type:'net', q:'다음 중 정육면체의 전개도인 것은?', fig:SV(320, 140, ex), correct:o(G[0]), wrong:B.slice(0, 7).map(o), exp:'접었을 때 6면이 모두 겹치지 않고 닫히는 것이 답이에요.' + tips};
+}
+
+/* ================= 유형 정보 ================= */
+const TYPES = [
+  {id:'star', st:1, ic:'⭐', nm:'개수 늘어나는 수열', gen:gStar, rule:['별의 뾰족한 끝, 다각형의 변·꼭짓점 개수가 일정하게 늘어나요.', '모양이 돌아가거나 크기가 달라도 개수 규칙은 그대로예요.'], tip:['꼭짓점은 12시 방향부터 시계 방향으로 한 바퀴 세기', '홀수·짝수 별은 그리는 방식이 달라요(짝수는 두 도형이 겹친 모양)']},
+  {id:'overlay', st:1, ic:'➕', nm:'겹치기 연산 (+ − ⊕)', gen:gOverlay, rule:['+ 합치기: 두 그림을 그대로 겹침', '− 빼기: 앞 그림에서 겹치는 선을 지움', '⊕ 서로 다른 것만: 겹치는 선은 사라지고 한쪽에만 있는 선만 남음'], tip:['예시 줄에서 기호의 뜻부터 확정하기', '테두리·원·점도 각각 하나의 선으로 계산', '선을 하나씩 체크하며 보기를 지워 나가기']},
+  {id:'matrix', st:1, ic:'🔢', nm:'3×3 행렬 (모양·색 순환)', gen:gMatrix, rule:['가로줄마다 같은 모양 세트가 순서만 바뀌어 나와요(라틴 방진).', '색은 무지개 순서(빨주노초파남보)처럼 일정하게 밀려요.'], tip:['모양 규칙, 색 규칙을 따로 풀기', '? 칸의 가로줄과 세로줄에 이미 있는 모양은 지우기']},
+  {id:'pos', st:1, ic:'📍', nm:'개수·위치 동시 규칙', gen:gPos, rule:['한 그림에 규칙이 2개(개수 + 위치) 섞여 있어요.', '각 규칙의 반복 주기(2·3·4칸)가 서로 다를 수 있어요.'], tip:['속성을 하나씩 떼어 표로 적기: 개수 ○○○, 위치 ○○○', '주기를 찾으면 다음 칸은 자동으로 나와요']},
+  {id:'mirror', st:1, ic:'🪞', nm:'대칭 완성', gen:gMirror, rule:['반쪽 그림을 대칭축으로 접었을 때 겹치도록 나머지를 그려요.', '축 위의 선은 그대로 하나만 남아요.'], tip:['반쪽의 끝점 하나를 골라 반대편 위치를 찾기', '위아래 뒤집힘·그냥 복사(평행 이동) 보기를 조심']},
+  {id:'two', st:1, ic:'🔄', nm:'2×2 변환', gen:gTwo, rule:['위 두 칸의 변환(좌우·위아래 뒤집기, 90°·180° 회전)을 찾아 아래에 적용해요.'], tip:['한 도형만 정해서 위치 이동을 추적', '좌우 뒤집기와 180° 회전은 위아래 위치로 구별', '색·모양이 바뀐 보기는 바로 제외']},
+  {id:'diag', st:1, ic:'↗️', nm:'대각선 순환 (4×4)', gen:gDiag, rule:['같은 그림이 대각선을 따라 이어지고, 빈칸도 순서에 들어가요.'], tip:['? 칸과 같은 대각선 위의 칸을 찾기', '가로줄을 한 칸씩 밀면 다음 줄이 되는지 확인']},
+  {id:'nummat', st:2, ic:'🧮', nm:'수 행렬 (합·차·곱·마방진)', gen:gNumMat, rule:['가로 또는 세로로 합·차·곱 관계가 있어요.', '마방진: 가로·세로·대각선 합이 모두 같아요.'], tip:['가로 합 → 세로 합 → 가로 차 → 세로 차 → 곱 → 마방진 순서로 확인', '답이 음수일 수 있어요']},
+  {id:'balance', st:2, ic:'⚖️', nm:'저울 추론', gen:gBalance, rule:['수평인 저울에서 양쪽에 같은 것을 지우면 관계식이 나와요.', '그 관계를 다른 저울에 바꿔 넣어요(대입).'], tip:['같은 것 지우기 → 관계식 → 바꿔 넣기 3단계', '보기에서 바꿔 넣지 않은 나머지 도형이 그대로 남아 있는지 확인']},
+  {id:'seq', st:2, ic:'📈', nm:'수열', gen:gSeq, rule:['등차(+같은 수), 등비(×같은 수), 계차(차이가 변함), 두 수열 섞임, 앞 두 수의 합(피보나치), 제곱수'], tip:['차이부터 적어 보기', '차이가 들쭉날쭉하면 홀수·짝수 번째를 나눠 보기']},
+  {id:'tri', st:3, ic:'🔺', nm:'삼각형 개수 세기', gen:gTri, rule:['꼭짓점 하나에서 선 n개가 나오면 삼각형은 n×(n−1)÷2개', '가로로 자르는 선이 있으면 층 수만큼 곱해요.'], tip:['하나하나 세지 말고 공식으로', '양옆 변도 꼭짓점에서 나온 선에 포함']},
+  {id:'rect', st:3, ic:'▦', nm:'사각형 개수 세기', gen:gRect, rule:['사각형 = 가로선 2개 × 세로선 2개 고르기', '정사각형만 셀 때는 크기별(1×1, 2×2…)로 더해요.'], tip:['가로선 a개 → a×(a−1)÷2', '문제가 “사각형”인지 “정사각형”인지 꼭 확인']},
+  {id:'stroop', st:3, ic:'🎨', nm:'색-글자 혼동 (스트룹)', gen:gStroop, rule:['글자의 뜻이 아니라 실제 잉크 색을 순서대로 골라요.'], tip:['첫 단어만 비교해서 틀린 보기부터 지우기(소거법)', '보기 글자 색에 속지 말기']},
+  {id:'poly', st:3, ic:'⬡', nm:'도형 찾아 세기', gen:gPolyCount, rule:['비슷한 다각형 사이에서 특정 도형만 정확히 세요.'], tip:['꼭짓점 수로 구분(6·7·8각형 주의)', '줄 단위로 세고 메모해서 합치기']},
+  {id:'net', st:3, ic:'🧊', nm:'정육면체 전개도', gen:gNet, rule:['정육면체 전개도는 11가지(1-4-1형 6개, 2-3-1형 3개, 2-2-2형 1개, 3-3형 1개)예요.'], tip:['2×2 덩어리, 한 줄 5칸은 바로 탈락', '한 줄 4칸이면 남은 두 칸이 위·아래로 하나씩', '한 면을 바닥에 두고 머릿속으로 접기']},
+];
+const TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
+const STAGES = [{nm:'패턴 인식', time:13 * 60, plan:['star','overlay','matrix','pos','overlay','mirror','two','diag','star','matrix','overlay','two','mirror','pos','diag']},
+  {nm:'논리 사고', time:4 * 60, plan:['nummat','nummat','nummat','balance','balance']},
+  {nm:'종합 인지', time:4 * 60, plan:['tri','stroop','poly','net','rect']}];
+const TOTALQ = STAGES.reduce((a, s) => a + s.plan.length, 0);
+
+/* ================= 기록 ================= */
+function stats(){ return LS('stat') || {}; }
+function rec(type, ok){ const s = stats(); const t = s[type] || {n:0, ok:0, r:[]}; t.n++; if(ok) t.ok++; t.r = [...t.r, ok ? 1 : 0].slice(-10); s[type] = t; LS('stat', s); }
+function mastery(type){ const t = stats()[type]; if(!t || !t.r.length) return null; return Math.round(t.r.reduce((a, b) => a + b, 0) / t.r.length * 100); }
+function badge(type){ const m = mastery(type); if(m === null) return '<span class="badge">아직 안 풂</span>'; return `<span class="badge ${m >= 80 ? 'g' : m >= 50 ? 'y' : ''}">최근 정답률 ${m}%</span>`; }
+
+/* ================= 화면: 코스 홈 ================= */
+let timerId = null;
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } }
+function home(){
+  stopTimer(); const hist = LS('hist') || [];
+  const stageTypes = n => TYPES.filter(t => t.st === n);
+  view.innerHTML = `
+  <div class="card hero"><h2>멘사 브레인 챌린지 대비 코스</h2>
+    <p class="sub">멘사코리아 온라인 테스트(브레인 챌린지)를 직접 풀어 보고 출제 형식을 정리했어요. 유형별로 원리를 익히고, 무한 연습 문제와 실전 모의고사로 실력을 올려요.</p>
+    <div class="row" style="margin-top:14px"><button class="btn w" id="startExam">📝 실전 모의고사 (${TOTALQ}문제)</button><button class="btn w" id="weak">🎯 약한 유형 집중 연습</button></div></div>
+
+  <div class="card"><h2>🔍 시험 구조 한눈에 보기</h2>
+    <table><tr><th>단계</th><th>문항</th><th>제한 시간</th><th>나오는 유형</th></tr>
+    <tr><td><b>1 패턴 인식</b></td><td>15</td><td>약 13분</td><td>도형 수열, 겹치기 연산(+ − ⊕), 3×3 행렬, 대칭 완성, 2×2 변환, 대각선 순환, 개수·위치 규칙, 그림 속 글자 찾기</td></tr>
+    <tr><td><b>2 논리 사고</b></td><td>5</td><td>4분</td><td>수 행렬(가로·세로 합·차, 마방진), 저울 추론</td></tr>
+    <tr><td><b>3 종합 인지</b></td><td>5</td><td>4분</td><td>삼각형·사각형 개수 세기, 색-글자 혼동(스트룹), 도형 찾아 세기, 정육면체 전개도</td></tr></table>
+    <p class="sub" style="margin-top:10px">· 보기 7~8개 중 하나 고르기 · [이전 문제]로 돌아가 고칠 수 있음 · 단계를 제출하면 다음 단계로 · 마지막에 “몇 문제 맞혔을 것 같나요?” 예상 점수 입력(메타인지)</p></div>
+
+  <div class="card"><h2>⏱ 합격 전략</h2><ul>
+    <li><b>시간 배분</b>: 1단계는 문제당 약 50초, 2·3단계는 문제당 약 45초. 30초 넘게 막히면 일단 찍고 넘어간 뒤 [이전 문제]로 돌아와요.</li>
+    <li><b>도형 문제 체크 순서</b>: 개수 → 모양 → 색 → 위치 → 회전·뒤집기 → 겹치기(+ − ⊕). 속성을 <u>하나씩 떼어서</u> 보세요.</li>
+    <li><b>보기 소거법</b>: 규칙 하나만 확정돼도 보기 절반이 지워져요. 남은 보기끼리 다른 점만 비교해요.</li>
+    <li><b>세기 문제는 공식으로</b>: 삼각형 n×(n−1)÷2, 사각형 (가로선 고르기)×(세로선 고르기).</li>
+    <li><b>마지막 예상 점수</b>는 정직하게. 실제 점수와 비슷할수록 메타인지가 좋은 것이에요.</li></ul></div>
+
+  <div class="card"><h2>🗓️ 5일 학습 로드맵</h2><div class="days">
+    <div class="day"><b>1일차</b><br>개수 수열 · 겹치기 연산<br><span class="sub">패턴 기본기</span></div>
+    <div class="day"><b>2일차</b><br>3×3 행렬 · 개수·위치 · 대각선<br><span class="sub">규칙 분리 연습</span></div>
+    <div class="day"><b>3일차</b><br>대칭 완성 · 2×2 변환 · 전개도<br><span class="sub">공간 지각</span></div>
+    <div class="day"><b>4일차</b><br>수 행렬 · 저울 · 수열 · 세기 · 스트룹<br><span class="sub">논리·종합</span></div>
+    <div class="day"><b>5일차</b><br>실전 모의고사 2회 + 오답 유형 복습<br><span class="sub">시간 감각</span></div></div>
+    <p class="sub" style="margin-top:10px">유형별로 최근 10문제 정답률 80% 이상(🟢)이 되면 다음 유형으로 넘어가세요.</p></div>
+
+  ${[1, 2, 3].map(n => `<div class="card"><h2>${n}단계 · ${STAGES[n - 1].nm}</h2><div class="types">${stageTypes(n).map(t => `<button class="tcard" data-t="${t.id}"><b>${t.ic} ${t.nm}</b><span class="st">${t.rule[0]}</span>${badge(t.id)}</button>`).join('')}</div></div>`).join('')}
+
+  ${hist.length ? `<div class="card"><h2>📊 모의고사 기록</h2><table><tr><th>날짜</th><th>점수</th><th>1단계</th><th>2단계</th><th>3단계</th><th>예상</th></tr>${hist.slice(-8).reverse().map(h => `<tr><td>${h.d}</td><td><b>${h.sc}/${TOTALQ}</b></td><td>${h.st[0]}/15</td><td>${h.st[1]}/5</td><td>${h.st[2]}/5</td><td>${h.est}</td></tr>`).join('')}</table></div>` : ''}
+  <p class="sub" style="text-align:center;margin:8px 0 30px">문항은 형식을 참고해 새로 만든 연습 문제예요. 공식 입회 테스트(오프라인 감독 시험)와는 다를 수 있어요.</p>`;
+  $('#startExam').onclick = startExam;
+  $('#weak').onclick = () => { const s = TYPES.map(t => [t.id, mastery(t.id)]); const w = s.filter(x => x[1] === null || x[1] < 80).sort((a, b) => (a[1] ?? -1) - (b[1] ?? -1)); drill(w.length ? w[0][0] : pick(TYPES).id); };
+  view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => drill(b.dataset.t));
+  scrollTo(0, 0);
+}
+
+/* ================= 화면: 유형 연습 ================= */
+function qHTML(Q){ return `<div class="qtext">${Q.q}</div><div class="fig">${Q.fig}</div>`; }
+function optsHTML(Q, sel, reveal){ return `<div class="opts">${Q.opts.map((o, i) => `<button class="opt ${sel === i ? 'sel' : ''} ${reveal ? (i === Q.ans ? 'right' : sel === i ? 'wrong' : '') : ''}" data-i="${i}"><span class="on">${i + 1}</span>${o.h}</button>`).join('')}</div>`; }
+function drill(type){
+  stopTimer(); const T = TYPE[type]; let Q = build(T.gen), sel = null, done = 0, right = 0;
+  const draw = () => {
+    view.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2>${T.ic} ${T.nm}</h2>${badge(type)}</div>
+      <h3>핵심 원리</h3><ul>${T.rule.map(r => `<li>${r}</li>`).join('')}</ul><h3>풀이 요령</h3><ul>${T.tip.map(r => `<li>${r}</li>`).join('')}</ul></div>
+      <div class="card"><div class="meta"><span>연습 ${done + (sel === null ? 1 : 0)}번째 · 이번에 맞힘 ${right}/${done}</span><span>${STAGES[T.st - 1].nm}</span></div>
+      ${qHTML(Q)}${optsHTML(Q, sel, sel !== null)}
+      ${sel !== null ? `<div class="exp ${sel === Q.ans ? 'ok' : 'no'}"><b>${sel === Q.ans ? '⭕ 정답!' : `❌ 정답은 ${Q.ans + 1}번`}</b>${Q.exp}</div>` : ''}
+      <div class="nav"><button class="btn g" id="back">← 코스</button>${sel !== null ? '<button class="btn" id="next">다음 문제 →</button>' : '<button class="btn g" id="skip">다른 문제</button>'}</div></div>`;
+    view.querySelectorAll('.opt').forEach(b => b.onclick = () => { if(sel !== null) return; sel = +b.dataset.i; done++; if(sel === Q.ans) right++; rec(type, sel === Q.ans); draw(); view.querySelector('.exp').scrollIntoView({block:'nearest', behavior:'smooth'}); });
+    $('#back').onclick = home;
+    if($('#next')) $('#next').onclick = () => { Q = build(T.gen); sel = null; draw(); view.querySelector('.qtext').scrollIntoView({block:'start'}); };
+    if($('#skip')) $('#skip').onclick = () => { Q = build(T.gen); draw(); };
+  };
+  draw(); scrollTo(0, 0);
+}
+
+/* ================= 화면: 실전 모의고사 ================= */
+let EX = null;
+function startExam(){
+  EX = {stage:0, idx:0, Q:STAGES.map(s => s.plan.map(t => build(TYPE[t].gen))), A:STAGES.map(s => s.plan.map(() => null)), left:STAGES[0].time, warned:false, used:[0, 0, 0]};
+  runTimer(); exam();
+}
+function runTimer(){ stopTimer(); timerId = setInterval(() => { EX.left--; EX.used[EX.stage]++; const t = $('#tm'); if(t){ t.textContent = fmt(EX.left); t.classList.toggle('low', EX.left <= 60); }
+  if(EX.stage === 0 && EX.left === 300 && !EX.warned){ EX.warned = true; toast('⏱ 5분 남았어요!'); }
+  if(EX.left <= 0){ toast('시간 종료! 다음 단계로 넘어가요'); nextStage(); } }, 1000); }
+const fmt = s => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
+function exam(){
+  const S = STAGES[EX.stage], Qs = EX.Q[EX.stage], Q = Qs[EX.idx], sel = EX.A[EX.stage][EX.idx], last = EX.idx === Qs.length - 1;
+  view.innerHTML = `<div class="card"><div class="stepper">${STAGES.map((s, i) => `<div class="stp ${i === EX.stage ? 'on' : i < EX.stage ? 'done' : ''}"><i>${i < EX.stage ? '✓' : i + 1}</i><span>${s.nm}</span></div>${i < 2 ? '<div class="bar"></div>' : ''}`).join('')}</div>
+    <div class="pbar"><i style="width:${(EX.idx + 1) / Qs.length * 100}%"></i></div>
+    <div class="meta"><span>${EX.idx + 1} / ${Qs.length}</span><span>답한 문제 ${EX.A[EX.stage].filter(v => v !== null).length}/${Qs.length}</span><span class="timer ${EX.left <= 60 ? 'low' : ''}" id="tm">${fmt(EX.left)}</span></div></div>
+    <div class="card">${qHTML(Q)}${optsHTML(Q, sel, false)}
+    <div class="nav"><button class="btn g" id="prev" ${EX.idx === 0 ? 'disabled' : ''}>← 이전 문제</button>${last ? '<button class="btn" id="sub">제출하기</button>' : '<button class="btn" id="nx">다음 문제 →</button>'}</div></div>
+    <div style="text-align:center"><button class="hb" id="quit" style="border:0">모의고사 그만두기</button></div>`;
+  view.querySelectorAll('.opt').forEach(b => b.onclick = () => { EX.A[EX.stage][EX.idx] = +b.dataset.i; exam(); });
+  $('#prev').onclick = () => { EX.idx--; exam(); };
+  if($('#nx')) $('#nx').onclick = () => { EX.idx++; exam(); scrollTo(0, 0); };
+  if($('#sub')) $('#sub').onclick = () => { const empty = EX.A[EX.stage].filter(v => v === null).length; if(empty && !$('#sub').dataset.c){ $('#sub').dataset.c = 1; $('#sub').textContent = `빈 문제 ${empty}개! 그래도 제출`; return; } nextStage(); };
+  $('#quit').onclick = () => { if(!$('#quit').dataset.c){ $('#quit').dataset.c = 1; $('#quit').textContent = '정말 그만둘까요? 한 번 더 누르면 종료'; return; } stopTimer(); home(); };
+}
+function nextStage(){
+  if(EX.stage < 2){ EX.stage++; EX.idx = 0; EX.left = STAGES[EX.stage].time; toast(`${EX.stage}단계 완료!`); exam(); scrollTo(0, 0); return; }
+  stopTimer(); estimate();
+}
+function estimate(){
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="card"><h2>테스트를 마쳤어요!</h2><p class="sub">결과를 보기 전에, 전체 ${TOTALQ}문제 중 몇 문제를 맞혔을 것 같나요? (메타인지 점검)</p>
+    <input type="number" id="est" min="0" max="${TOTALQ}" placeholder="예: 18" inputmode="numeric"><div class="row" style="margin-top:12px"><button class="btn" id="estOk" style="flex:1">결과 보기</button></div></div>`;
+  document.body.append(m); $('#est').focus();
+  $('#estOk').onclick = () => { const v = Math.max(0, Math.min(TOTALQ, parseInt($('#est').value, 10) || 0)); m.remove(); result(v); };
+}
+function result(est){
+  const st = EX.Q.map((qs, s) => qs.filter((q, i) => EX.A[s][i] === q.ans).length); const sc = st.reduce((a, b) => a + b, 0);
+  EX.Q.forEach((qs, s) => qs.forEach((q, i) => rec(q.type, EX.A[s][i] === q.ans)));
+  const d = new Date(); const hist = LS('hist') || []; hist.push({d:`${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, sc, st, est}); LS('hist', hist.slice(-30));
+  const byType = {}; EX.Q.forEach((qs, s) => qs.forEach((q, i) => { const b = byType[q.type] = byType[q.type] || [0, 0]; b[1]++; if(EX.A[s][i] === q.ans) b[0]++; }));
+  const weak = Object.entries(byType).filter(([, v]) => v[0] < v[1]).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]);
+  const diff = est - sc; const meta = Math.abs(diff) <= 2 ? '예상과 실제가 거의 같아요. 메타인지가 좋아요! 👍' : diff > 0 ? `예상보다 ${diff}문제 낮아요. 헷갈린 문제를 '맞았다'고 생각했을 수 있어요.` : `예상보다 ${-diff}문제 높아요. 실력에 자신감을 가져도 돼요!`;
+  view.innerHTML = `<div class="card" style="text-align:center"><h2>모의고사 결과</h2><div class="big">${sc} / ${TOTALQ}</div><p class="sub">정답률 ${Math.round(sc / TOTALQ * 100)}% · 예상 ${est}문제</p><p style="margin-top:6px">${meta}</p></div>
+    <div class="card"><div class="kpis">${STAGES.map((s, i) => `<div class="kpi"><span class="sub">${i + 1} ${s.nm}</span><b>${st[i]}/${s.plan.length}</b><span class="sub">${fmt(EX.used[i])} 사용</span></div>`).join('')}</div>
+    ${weak.length ? `<h3>🎯 다시 연습할 유형</h3><div>${weak.map(([t, v]) => `<button class="pill" data-t="${t}" style="border:0">${TYPE[t].ic} ${TYPE[t].nm} (${v[0]}/${v[1]})</button>`).join('')}</div>` : '<h3>🎉 모든 유형을 맞혔어요!</h3>'}
+    <div class="row" style="margin-top:14px"><button class="btn" id="again">다시 도전</button><button class="btn g" id="toHome">코스로</button></div></div>
+    <div class="card"><h2>📝 전체 풀이</h2>${EX.Q.map((qs, s) => qs.map((q, i) => { const a = EX.A[s][i]; const ok = a === q.ans; return `<div class="rv"><b>${s + 1}단계 ${i + 1}번 ${ok ? '⭕' : '❌'}</b> <span class="sub">${TYPE[q.type].nm} · 내 답 ${a === null ? '없음' : a + 1 + '번'} · 정답 ${q.ans + 1}번</span>${qHTML(q)}${optsHTML(q, a, true)}<div class="exp ${ok ? 'ok' : 'no'}">${q.exp}</div></div>`; }).join('')).join('')}</div>`;
+  view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => drill(b.dataset.t));
+  $('#again').onclick = startExam; $('#toHome').onclick = home; scrollTo(0, 0);
+}
+
+$('#goHome').onclick = () => { if(EX && timerId && !confirm('모의고사를 그만두고 코스 처음으로 갈까요?')) return; home(); };
+home();
+</script>
+</body>
+</html>
