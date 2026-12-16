@@ -29,6 +29,8 @@ ul{padding-left:20px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
+td a{color:var(--brand);font-weight:700}
+td > b:only-child{white-space:nowrap}
 th{color:var(--soft);font-weight:700;font-size:13px}
 .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 .tcard{border:2px solid var(--line);border-radius:14px;padding:12px;background:#fff;text-align:left;display:flex;flex-direction:column;gap:4px}
@@ -463,6 +465,7 @@ const TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
 const STAGES = [{nm:'패턴 인식', time:13 * 60, plan:['star','overlay','matrix','pos','overlay','mirror','two','diag','star','matrix','overlay','two','mirror','pos','diag']},
   {nm:'논리 사고', time:4 * 60, plan:['nummat','nummat','nummat','balance','balance']},
   {nm:'종합 인지', time:4 * 60, plan:['tri','stroop','poly','net','rect']}];
+const SPEED = [{nm:'도형 추리', time:30 * 60, plan:Array.from({length:36}, (_, i) => ['star','overlay','matrix','pos','mirror','two','diag'][i % 7])}];
 const TOTALQ = STAGES.reduce((a, s) => a + s.plan.length, 0);
 
 /* ================= 기록 ================= */
@@ -480,7 +483,8 @@ function home(){
   view.innerHTML = `
   <div class="card hero"><h2>멘사 브레인 챌린지 대비 코스</h2>
     <p class="sub">멘사코리아 온라인 테스트(브레인 챌린지)를 직접 풀어 보고 출제 형식을 정리했어요. 유형별로 원리를 익히고, 무한 연습 문제와 실전 모의고사로 실력을 올려요.</p>
-    <div class="row" style="margin-top:14px"><button class="btn w" id="startExam">📝 실전 모의고사 (${TOTALQ}문제)</button><button class="btn w" id="weak">🎯 약한 유형 집중 연습</button></div></div>
+    <div class="row" style="margin-top:14px"><button class="btn w" id="startExam">📝 실전 모의고사 (${TOTALQ}문제)</button><button class="btn w" id="weak">🎯 약한 유형 집중 연습</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn w" id="art">📰 정식 입회 테스트 분석 읽기</button><button class="btn w" id="speed">⚡ 입회 테스트 스피드 훈련 (36문제·30분)</button></div></div>
 
   <div class="card"><h2>🔍 시험 구조 한눈에 보기</h2>
     <table><tr><th>단계</th><th>문항</th><th>제한 시간</th><th>나오는 유형</th></tr>
@@ -506,12 +510,87 @@ function home(){
 
   ${[1, 2, 3].map(n => `<div class="card"><h2>${n}단계 · ${STAGES[n - 1].nm}</h2><div class="types">${stageTypes(n).map(t => `<button class="tcard" data-t="${t.id}"><b>${t.ic} ${t.nm}</b><span class="st">${t.rule[0]}</span>${badge(t.id)}</button>`).join('')}</div></div>`).join('')}
 
-  ${hist.length ? `<div class="card"><h2>📊 모의고사 기록</h2><table><tr><th>날짜</th><th>점수</th><th>1단계</th><th>2단계</th><th>3단계</th><th>예상</th></tr>${hist.slice(-8).reverse().map(h => `<tr><td>${h.d}</td><td><b>${h.sc}/${TOTALQ}</b></td><td>${h.st[0]}/15</td><td>${h.st[1]}/5</td><td>${h.st[2]}/5</td><td>${h.est}</td></tr>`).join('')}</table></div>` : ''}
+  ${hist.length ? `<div class="card"><h2>📊 모의고사 기록</h2><table><tr><th>날짜</th><th>종류</th><th>점수</th><th>단계별</th><th>예상</th></tr>${hist.slice(-8).reverse().map(h => `<tr><td>${h.d}</td><td>${h.m || '브레인 챌린지'}</td><td><b>${h.sc}/${h.t || 25}</b></td><td>${h.st.join(' · ')}</td><td>${h.est}</td></tr>`).join('')}</table></div>` : ''}
   <p class="sub" style="text-align:center;margin:8px 0 30px">문항은 형식을 참고해 새로 만든 연습 문제예요. 공식 입회 테스트(오프라인 감독 시험)와는 다를 수 있어요.</p>`;
-  $('#startExam').onclick = startExam;
+  $('#startExam').onclick = () => startExam(); $('#speed').onclick = () => startExam(SPEED, '입회 스피드'); $('#art').onclick = article;
   $('#weak').onclick = () => { const s = TYPES.map(t => [t.id, mastery(t.id)]); const w = s.filter(x => x[1] === null || x[1] < 80).sort((a, b) => (a[1] ?? -1) - (b[1] ?? -1)); drill(w.length ? w[0][0] : pick(TYPES).id); };
   view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => drill(b.dataset.t));
   scrollTo(0, 0);
+}
+
+/* ================= 화면: 정식 입회 테스트 분석 ================= */
+const SRC = [
+  ['2026-09-23 (최근 수정)', '나무위키 「멘사코리아/입회 테스트」', '위키 문서', 'https://namu.wiki/w/%EB%A9%98%EC%82%AC%EC%BD%94%EB%A6%AC%EC%95%84/%EC%9E%85%ED%9A%8C%20%ED%85%8C%EC%8A%A4%ED%8A%B8', 1],
+  ['2026-04-14', '98% 합격이 없다는거에 대해서 싹 정리함', '디시인사이드 멘사 마이너 갤러리', 'https://gall.dcinside.com/mgallery/board/view/?id=mensa&no=30201', 1],
+  ['2025-03-31', '[멘사 합격 후기 99%] 2025-03-22 서울 1회차', '티스토리 삼론의 노트', 'https://samron.tistory.com/336', 1],
+  ['2025-01-10', '멘사테스트 후기 (2020년 11월 응시 회상)', '브런치 @fractalize', 'https://brunch.co.kr/@fractalize/26', 1],
+  ['2019-06-11', '멘사 합격 후기 (2019년 6월 1일 응시)', '티스토리 poci', 'https://poci.tistory.com/42', 1],
+  ['확인 못 함', '네이버 블로그 900704 / 222092344167', '네이버 블로그', 'https://blog.naver.com/900704/222092344167', 0],
+  ['확인 못 함', '네이버 블로그 akfdy5466 / 221271086566', '네이버 블로그', 'https://m.blog.naver.com/akfdy5466/221271086566', 0],
+];
+function article(){
+  stopTimer();
+  view.innerHTML = `
+  <div class="card hero"><h2>📰 멘사코리아 정식 입회 테스트, 이렇게 치러요</h2>
+    <p class="sub">공개된 후기 5편과 위키 문서를 날짜순으로 비교해 정리했어요. 규정은 자주 바뀌니 접수 전에 멘사코리아 공지를 꼭 다시 확인하세요. (정리: 2026-12-16)</p></div>
+
+  <div class="card"><h2>1. 참고한 글</h2>
+    <table><tr><th>날짜</th><th>제목</th><th>출처</th></tr>
+    ${SRC.map(s => `<tr><td style="white-space:nowrap">${s[0]}</td><td>${s[4] ? `<a href="${s[3]}" target="_blank" rel="noopener">${s[1]}</a>` : `${s[1]} <span class="badge">본문 열람 불가</span>`}</td><td>${s[2]}</td></tr>`).join('')}</table>
+    <p class="sub" style="margin-top:8px">네이버 블로그 두 편은 이번에 열어 볼 수 없어 내용에 반영하지 못했어요.</p></div>
+
+  <div class="card"><h2>2. 온라인 '브레인 챌린지'와 정식 입회 테스트는 달라요</h2>
+    <table><tr><th></th><th>온라인 브레인 챌린지</th><th>정식 입회 테스트</th></tr>
+    <tr><td><b>방식</b></td><td>집에서 온라인, 3단계 25문제</td><td>시험장 오프라인, 감독 + OMR 마킹</td></tr>
+    <tr><td><b>문제</b></td><td>패턴·논리·종합(세기, 스트룹, 전개도)</td><td><b>도형 추리만</b> (레이븐 행렬·FRT 계열)</td></tr>
+    <tr><td><b>비용</b></td><td>응시 무료, 결과지 유료</td><td>응시료 88,000원 (2025~2026)</td></tr>
+    <tr><td><b>의미</b></td><td>체험·연습용</td><td>상위 약 2% 이상이면 입회 자격</td></tr></table>
+    <p class="sub" style="margin-top:8px">숫자 패턴이나 카드 배열처럼 일반 IQ 테스트에 나오는 문제는 정식 시험에 나오지 않는다는 후기가 있어요(poci, 2019).</p></div>
+
+  <div class="card"><h2>3. 시험 개요 (2026년 기준)</h2><ul>
+    <li><b>응시 자격</b>: 만 14세 이상. 2026년 1월 31일부터 만 14~19세 청소년 시험이 다시 열렸어요(나무위키).</li>
+    <li><b>응시료</b>: 88,000원. 2019년에는 44,000원이었어요(poci 2019 → 삼론 2025).</li>
+    <li><b>시간</b>: 시험 30분, 안내 포함 전체 약 1시간(나무위키).</li>
+    <li><b>장소</b>: 서울은 주로 양재동 멘사 사무소, 지방은 기차역 세미나실(나무위키). 2025년 3월 서울 회차는 서울역 근처, 회차당 80명씩 3회차였어요(삼론).</li>
+    <li><b>결과</b>: 약 9일 뒤 홈페이지에서 확인, 비밀번호(생년월일)가 걸린 PDF로 받아요. 2024년부터는 IQ 숫자 없이 <b>백분위만</b> 나와요(나무위키, 삼론).</li>
+    <li><b>재응시</b>: 떨어지면 1년 뒤에 다시 볼 수 있어요. '평생 3회' 제한은 2016년에 생겼다가 2026년 6월 1일 폐지됐다고 정리돼 있어요(나무위키). 2019·2020·2025년 후기들은 모두 '평생 3회'를 안내받았다고 적었어요.</li>
+    <li><b>가입 비용</b>: 합격 후 가입비 20,000원 + 연회비 50,000원(삼론, 나무위키). 가입하지 않아도 합격자로 남아요.</li></ul></div>
+
+  <div class="card"><h2>4. 문항 수·시간은 시기마다 달랐어요</h2>
+    <table><tr><th>응시 시기</th><th>문항 / 시간</th><th>출처</th></tr>
+    <tr><td>2019년 6월</td><td>45문제 / 20분, 시험지 2종 무작위</td><td>poci</td></tr>
+    <tr><td>2020년 11월</td><td>약 80문제(본인 추정) / 약 20분, 마지막 2~3문제 못 풂</td><td>브런치(4년 뒤 회상)</td></tr>
+    <tr><td>2025년 3월</td><td>36문제 / 30분, 2024년부터 MKAT 유형으로 바뀌어 더 어려워짐</td><td>삼론</td></tr>
+    <tr><td>2026년 4월 글</td><td>'45문제 시절'과 비교해 '25문제로 바뀐 뒤'라고 언급</td><td>디시 멘사 갤러리</td></tr></table>
+    <p style="margin-top:10px"><b>공통점</b>: ① 도형 추리 하나만 나와요 ② 문제당 30~50초 정도로 <b>시간이 매우 빠듯해요</b> ③ <b>뒤로 갈수록 어려워져요</b>. 정확한 문항 수는 회차마다 다를 수 있으니 숫자보다 '빠른 속도'에 대비하세요.</p></div>
+
+  <div class="card"><h2>5. 합격선과 점수 읽는 법</h2><ul>
+    <li>기준은 <b>상위 약 2%(98백분위 이상)</b>예요.</li>
+    <li>같은 상위 2%라도 표기 방식에 따라 숫자가 달라요: 표준편차 15 기준 <b>130</b>, 16 기준 132, 24 기준 <b>148</b>(나무위키). 흔히 듣는 'IQ 148'은 표준편차 24 기준 숫자예요.</li>
+    <li>2025년 응시자는 99백분위로 합격했고 98백분위까지 합격이라고 적었어요(삼론). 2019년 응시자는 '122점'으로 합격했다고 했는데, 당시 결과지 표기 기준이 지금과 달라 바로 비교하기 어려워요(poci).</li>
+    <li><b>논란</b>: 문항이 적어진 뒤로 한두 문제 차이로 백분위가 크게 갈려 98% 합격 후기가 사라졌다는 주장이 있어요(디시, 2026-04, 작성자 개인 의견).</li></ul></div>
+
+  <div class="card"><h2>6. 시험 당일 진행</h2><ul>
+    <li>신분증·수험표 확인 → 휴대폰과 <b>모든 시계</b>(아날로그 포함)는 가방에(poci).</li>
+    <li>마킹은 나눠 주는 <b>사인펜</b>으로 OMR 카드에 해요. 문제지는 테이프로 봉인돼 있어요(삼론, 브런치).</li>
+    <li>화면 타이머가 있고 종료 10분·5분·1분 전에 안내 방송이 나와요(삼론).</li>
+    <li>시험 중에는 자리를 뜰 수 없어요. <b>30분 일찍</b> 도착하세요(삼론).</li>
+    <li>문제 내용은 비밀 유지 서약을 해요(브런치). 실제 문제가 인터넷에 거의 없는 이유예요.</li></ul></div>
+
+  <div class="card"><h2>7. 후기에서 모은 공략법</h2><ul>
+    <li><b>속도가 전부예요.</b> 앞쪽 쉬운 문제는 빨리 풀어 시간을 벌어요(poci). 20분 시험에서 마지막 문제를 못 푼 후기도 있어요(브런치).</li>
+    <li><b>20초 규칙</b>: 20초쯤 고민해도 안 보이면 표시만 하고 넘어간 뒤 마지막에 돌아와요(poci).</li>
+    <li><b>마킹 시간을 남겨 두세요.</b> OMR 사인펜 마킹은 생각보다 오래 걸려요.</li>
+    <li><b>형식에 익숙해지기</b>: 시험 일주일 전쯤 온라인 도형 IQ 문제를 5회 정도 풀어 보라는 조언이 있어요(삼론). 공식 샘플 중에는 노르웨이·덴마크 멘사 샘플이 가장 비슷하다고 정리돼 있어요(나무위키).</li>
+    <li><b>기대치</b>: 연습으로 오르는 점수는 1~5점 정도라는 연구가 소개돼 있어요(나무위키). 실력을 '만드는' 것보다 <b>낯섦과 시간 압박 때문에 점수를 잃지 않는 것</b>이 목표예요.</li></ul></div>
+
+  <div class="card"><h2>8. 이 코스로 준비하는 법</h2><ul>
+    <li>정식 시험은 도형 추리만 나오니 <b>1단계 패턴 유형 7가지</b>(개수 수열, 겹치기 연산, 3×3 행렬, 개수·위치, 대칭, 2×2 변환, 대각선)를 집중 연습하세요.</li>
+    <li><b>⚡ 스피드 훈련</b>: 패턴 문제 36개를 30분 안에 풀어요(문제당 50초, 2025년 후기 기준). 익숙해지면 20분 안에 끝내는 것을 목표로 삼으세요.</li>
+    <li>2·3단계(논리·종합) 유형은 온라인 브레인 챌린지 대비용이에요.</li></ul>
+    <div class="row" style="margin-top:12px"><button class="btn" id="artSpeed">⚡ 스피드 훈련 시작</button><button class="btn g" id="artBack">← 코스</button></div></div>
+  <p class="sub" style="text-align:center;margin:8px 0 30px">이 글은 개인 후기와 위키 문서를 모아 정리한 것으로, 멘사코리아의 공식 안내가 아니에요.</p>`;
+  $('#artSpeed').onclick = () => startExam(SPEED, '입회 스피드'); $('#artBack').onclick = home; scrollTo(0, 0);
 }
 
 /* ================= 화면: 유형 연습 ================= */
@@ -536,17 +615,18 @@ function drill(type){
 
 /* ================= 화면: 실전 모의고사 ================= */
 let EX = null;
-function startExam(){
-  EX = {stage:0, idx:0, Q:STAGES.map(s => s.plan.map(t => build(TYPE[t].gen))), A:STAGES.map(s => s.plan.map(() => null)), left:STAGES[0].time, warned:false, used:[0, 0, 0]};
+function startExam(cfg = STAGES, mode = '브레인 챌린지'){
+  if(typeof cfg === 'object' && cfg instanceof Event) cfg = STAGES;
+  EX = {cfg, mode, total:cfg.reduce((a, s) => a + s.plan.length, 0), stage:0, idx:0, Q:cfg.map(s => s.plan.map(t => build(TYPE[t].gen))), A:cfg.map(s => s.plan.map(() => null)), left:cfg[0].time, warned:false, used:cfg.map(() => 0)};
   runTimer(); exam();
 }
 function runTimer(){ stopTimer(); timerId = setInterval(() => { EX.left--; EX.used[EX.stage]++; const t = $('#tm'); if(t){ t.textContent = fmt(EX.left); t.classList.toggle('low', EX.left <= 60); }
-  if(EX.stage === 0 && EX.left === 300 && !EX.warned){ EX.warned = true; toast('⏱ 5분 남았어요!'); }
+  if(EX.cfg[EX.stage].time > 600 && EX.left === 300 && !EX.warned){ EX.warned = true; toast('⏱ 5분 남았어요!'); }
   if(EX.left <= 0){ toast('시간 종료! 다음 단계로 넘어가요'); nextStage(); } }, 1000); }
 const fmt = s => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
 function exam(){
-  const S = STAGES[EX.stage], Qs = EX.Q[EX.stage], Q = Qs[EX.idx], sel = EX.A[EX.stage][EX.idx], last = EX.idx === Qs.length - 1;
-  view.innerHTML = `<div class="card"><div class="stepper">${STAGES.map((s, i) => `<div class="stp ${i === EX.stage ? 'on' : i < EX.stage ? 'done' : ''}"><i>${i < EX.stage ? '✓' : i + 1}</i><span>${s.nm}</span></div>${i < 2 ? '<div class="bar"></div>' : ''}`).join('')}</div>
+  const S = EX.cfg[EX.stage], Qs = EX.Q[EX.stage], Q = Qs[EX.idx], sel = EX.A[EX.stage][EX.idx], last = EX.idx === Qs.length - 1;
+  view.innerHTML = `<div class="card"><div class="stepper">${EX.cfg.map((s, i) => `<div class="stp ${i === EX.stage ? 'on' : i < EX.stage ? 'done' : ''}"><i>${i < EX.stage ? '✓' : i + 1}</i><span>${s.nm}</span></div>${i < EX.cfg.length - 1 ? '<div class="bar"></div>' : ''}`).join('')}</div>
     <div class="pbar"><i style="width:${(EX.idx + 1) / Qs.length * 100}%"></i></div>
     <div class="meta"><span>${EX.idx + 1} / ${Qs.length}</span><span>답한 문제 ${EX.A[EX.stage].filter(v => v !== null).length}/${Qs.length}</span><span class="timer ${EX.left <= 60 ? 'low' : ''}" id="tm">${fmt(EX.left)}</span></div></div>
     <div class="card">${qHTML(Q)}${optsHTML(Q, sel, false)}
@@ -559,30 +639,30 @@ function exam(){
   $('#quit').onclick = () => { if(!$('#quit').dataset.c){ $('#quit').dataset.c = 1; $('#quit').textContent = '정말 그만둘까요? 한 번 더 누르면 종료'; return; } stopTimer(); home(); };
 }
 function nextStage(){
-  if(EX.stage < 2){ EX.stage++; EX.idx = 0; EX.left = STAGES[EX.stage].time; toast(`${EX.stage}단계 완료!`); exam(); scrollTo(0, 0); return; }
+  if(EX.stage < EX.cfg.length - 1){ EX.stage++; EX.idx = 0; EX.left = EX.cfg[EX.stage].time; toast(`${EX.stage}단계 완료!`); exam(); scrollTo(0, 0); return; }
   stopTimer(); estimate();
 }
 function estimate(){
   const m = document.createElement('div'); m.className = 'modal';
-  m.innerHTML = `<div class="card"><h2>테스트를 마쳤어요!</h2><p class="sub">결과를 보기 전에, 전체 ${TOTALQ}문제 중 몇 문제를 맞혔을 것 같나요? (메타인지 점검)</p>
-    <input type="number" id="est" min="0" max="${TOTALQ}" placeholder="예: 18" inputmode="numeric"><div class="row" style="margin-top:12px"><button class="btn" id="estOk" style="flex:1">결과 보기</button></div></div>`;
+  m.innerHTML = `<div class="card"><h2>테스트를 마쳤어요!</h2><p class="sub">결과를 보기 전에, 전체 ${EX.total}문제 중 몇 문제를 맞혔을 것 같나요? (메타인지 점검)</p>
+    <input type="number" id="est" min="0" max="${EX.total}" placeholder="예: 18" inputmode="numeric"><div class="row" style="margin-top:12px"><button class="btn" id="estOk" style="flex:1">결과 보기</button></div></div>`;
   document.body.append(m); $('#est').focus();
-  $('#estOk').onclick = () => { const v = Math.max(0, Math.min(TOTALQ, parseInt($('#est').value, 10) || 0)); m.remove(); result(v); };
+  $('#estOk').onclick = () => { const v = Math.max(0, Math.min(EX.total, parseInt($('#est').value, 10) || 0)); m.remove(); result(v); };
 }
 function result(est){
   const st = EX.Q.map((qs, s) => qs.filter((q, i) => EX.A[s][i] === q.ans).length); const sc = st.reduce((a, b) => a + b, 0);
   EX.Q.forEach((qs, s) => qs.forEach((q, i) => rec(q.type, EX.A[s][i] === q.ans)));
-  const d = new Date(); const hist = LS('hist') || []; hist.push({d:`${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, sc, st, est}); LS('hist', hist.slice(-30));
+  const d = new Date(); const hist = LS('hist') || []; hist.push({m:EX.mode, t:EX.total, d:`${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, sc, st, est}); LS('hist', hist.slice(-30));
   const byType = {}; EX.Q.forEach((qs, s) => qs.forEach((q, i) => { const b = byType[q.type] = byType[q.type] || [0, 0]; b[1]++; if(EX.A[s][i] === q.ans) b[0]++; }));
   const weak = Object.entries(byType).filter(([, v]) => v[0] < v[1]).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]);
   const diff = est - sc; const meta = Math.abs(diff) <= 2 ? '예상과 실제가 거의 같아요. 메타인지가 좋아요! 👍' : diff > 0 ? `예상보다 ${diff}문제 낮아요. 헷갈린 문제를 '맞았다'고 생각했을 수 있어요.` : `예상보다 ${-diff}문제 높아요. 실력에 자신감을 가져도 돼요!`;
-  view.innerHTML = `<div class="card" style="text-align:center"><h2>모의고사 결과</h2><div class="big">${sc} / ${TOTALQ}</div><p class="sub">정답률 ${Math.round(sc / TOTALQ * 100)}% · 예상 ${est}문제</p><p style="margin-top:6px">${meta}</p></div>
-    <div class="card"><div class="kpis">${STAGES.map((s, i) => `<div class="kpi"><span class="sub">${i + 1} ${s.nm}</span><b>${st[i]}/${s.plan.length}</b><span class="sub">${fmt(EX.used[i])} 사용</span></div>`).join('')}</div>
+  view.innerHTML = `<div class="card" style="text-align:center"><h2>모의고사 결과</h2><div class="big">${sc} / ${EX.total}</div><p class="sub">정답률 ${Math.round(sc / EX.total * 100)}% · 예상 ${est}문제</p><p style="margin-top:6px">${meta}</p></div>
+    <div class="card"><div class="kpis">${EX.cfg.map((s, i) => `<div class="kpi"><span class="sub">${i + 1} ${s.nm}</span><b>${st[i]}/${s.plan.length}</b><span class="sub">${fmt(EX.used[i])} 사용</span></div>`).join('')}</div>
     ${weak.length ? `<h3>🎯 다시 연습할 유형</h3><div>${weak.map(([t, v]) => `<button class="pill" data-t="${t}" style="border:0">${TYPE[t].ic} ${TYPE[t].nm} (${v[0]}/${v[1]})</button>`).join('')}</div>` : '<h3>🎉 모든 유형을 맞혔어요!</h3>'}
     <div class="row" style="margin-top:14px"><button class="btn" id="again">다시 도전</button><button class="btn g" id="toHome">코스로</button></div></div>
     <div class="card"><h2>📝 전체 풀이</h2>${EX.Q.map((qs, s) => qs.map((q, i) => { const a = EX.A[s][i]; const ok = a === q.ans; return `<div class="rv"><b>${s + 1}단계 ${i + 1}번 ${ok ? '⭕' : '❌'}</b> <span class="sub">${TYPE[q.type].nm} · 내 답 ${a === null ? '없음' : a + 1 + '번'} · 정답 ${q.ans + 1}번</span>${qHTML(q)}${optsHTML(q, a, true)}<div class="exp ${ok ? 'ok' : 'no'}">${q.exp}</div></div>`; }).join('')).join('')}</div>`;
   view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => drill(b.dataset.t));
-  $('#again').onclick = startExam; $('#toHome').onclick = home; scrollTo(0, 0);
+  $('#again').onclick = () => startExam(EX.cfg, EX.mode); $('#toHome').onclick = home; scrollTo(0, 0);
 }
 
 $('#goHome').onclick = () => { if(EX && timerId && !confirm('모의고사를 그만두고 코스 처음으로 갈까요?')) return; home(); };
