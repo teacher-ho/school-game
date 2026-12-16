@@ -190,6 +190,13 @@
       <div class="tags"><span>🔤 낱말</span><span>🔗 말의 짝</span><span>📖 글 읽기</span></div>
       <span class="play">▶ 풀어 보기</span>
     </a>
+    <a class="card" href="mensa.html">
+      <div class="art study" style="background:linear-gradient(135deg,#5f3dc4,#b197fc)"><div class="sq">🧠</div><div class="sq" style="animation-delay:.3s">⊕</div><div class="sq" style="animation-delay:.6s">🧊</div></div>
+      <h2>🧠 멘사 대비 코스</h2>
+      <p>멘사 브레인 챌린지 형식 15유형 레슨<br>무한 연습 + 실전 모의고사(25문제·타이머)</p>
+      <div class="tags"><span>🔷 패턴 인식</span><span>⚖️ 논리 사고</span><span>🧊 종합 인지</span></div>
+      <span class="play">▶ 코스 시작</span>
+    </a>
   </div>
   <div class="cards" id="gameCards">
     <a class="card" href="board.html">
@@ -508,7 +515,7 @@ $('qrClose').onclick = () => $('qrModal').classList.add('hidden');
 #jhRoul .jr-big{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(0,0,0,.55);z-index:3;text-align:center;color:#fff}
 #jhRoul .jr-big .jr-nm{font-size:clamp(48px,12vw,130px);font-weight:900;text-shadow:0 6px 0 #e8590c,0 0 30px rgba(255,200,0,.8);animation:jrPop .6s}
 #jhRoul .jr-small{font-size:13px;color:#868e96;margin-top:4px}
-body.jhLocked .card:not([href="board.html"]):not([href^="study.html"]){filter:grayscale(.7);opacity:.6}
+body.jhLocked .card:not([href="board.html"]):not([href^="study.html"]):not([href="mensa.html"]){filter:grayscale(.7);opacity:.6}
 body.jhLocked .card[href="board.html"]{box-shadow:0 0 0 5px #4dabf7,0 10px 30px rgba(0,0,0,.18)}
 #jhIdxBar{position:sticky;top:0;z-index:50;display:none;margin:0 auto 10px;max-width:760px;background:#fff;border-radius:18px;padding:10px 14px;text-align:center;font-weight:900;font-size:16px;color:#3b2a10;box-shadow:0 4px 0 rgba(0,0,0,.1)}
 #jhIdxBar a{display:inline-block;margin-left:6px;background:#4dabf7;color:#fff;border-radius:12px;padding:6px 12px;text-decoration:none}
@@ -617,7 +624,7 @@ body.jhLocked #jhIdxBar{display:block}
   box.addEventListener('change', e => { if(e.target.id === 'jgTd') LS('jhGateTeacher', e.target.checked ? true : null); });
   box.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.id === 'jgPin'){ const b = box.querySelector('[data-a="pin"]'); b && b.click(); } });
   if(IS_INDEX){ const bar = document.createElement('div'); bar.id = 'jhIdxBar'; bar.innerHTML = '🔒 지금은 게임 시간이 아니에요. 그래도 게시판과 📚 교실 공부는 들어갈 수 있어요! (💌 쪽지는 게임 시간에만) <a href="board.html">📌 게시판 가기</a>'; document.body.insertBefore(bar, document.body.firstChild);
-    document.addEventListener('click', e => { const a = e.target.closest('a.card'); if(!a || allowed()) return; if(/board\.html|study\.html/.test(a.getAttribute('href') || '')) return; e.preventDefault(); idxShow = true; view = 'lock'; render(); }, true); }
+    document.addEventListener('click', e => { const a = e.target.closest('a.card'); if(!a || allowed()) return; if(/board\.html|study\.html|mensa\.html/.test(a.getAttribute('href') || '')) return; e.preventDefault(); idxShow = true; view = 'lock'; render(); }, true); }
   if(IS_INDEX){ const f = document.createElement('button'); f.id = 'jhGateFab'; f.textContent = '👩‍🏫'; f.title = '선생님 관리'; f.onclick = () => { view = 'pin'; gate.style.display = 'flex'; box.innerHTML = pinView(); setTimeout(() => { const i = document.getElementById('jgPin'); i && i.focus(); }, 50); }; document.body.appendChild(f); }
   setInterval(() => { if(view === 'panel' && teacherOK) box.innerHTML = panelView(); else render(); }, 5000);
   render(); connectAll();
