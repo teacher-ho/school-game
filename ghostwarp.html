@@ -282,7 +282,9 @@ let portraitsEnabled = SET.portraits, muted = SET.muted;
 function fatal(t) { $('loading').classList.add('hidden'); overlay.classList.remove('hidden'); overlay.innerHTML = '<div class="box"><h2>3D 그래픽을 시작할 수 없습니다</h2><p>' + t + '</p></div>'; }
 if (!window.THREE) { fatal('3D 엔진 파일을 불러오지 못했어요.'); return; }
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+// 태블릿(터치 기기)은 계단 현상 보정(안티에일리어싱)을 꺼서 그래픽 부담을 크게 줄인다
+const TOUCH = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 1;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !TOUCH, powerPreference: 'high-performance' }); }
 catch (e) { fatal('하드웨어 가속이 켜진 크롬·엣지·사파리에서 실행해 주세요.'); return; }
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -542,7 +544,8 @@ const FLICK = []; // 깜빡이는 조명 목록
 function setLight(i, x, y, z, color, inten, dist, mode) { const l = PL[i]; l.position.set(x, y, z); l.color.setHex(color); l.intensity = inten; l.distance = dist; FLICK.push({ l, base: inten, mode, t: Math.random() * 10 }); }
 function wallQuad(B, key, p0, p1, p2, p3, len, us) { B.quad(key, p0, p1, p2, p3, [[0, 0], [len / us, 0], [len / us, 1], [0, 1]]); }
 
-function buildFloor() {
+function buildFloor() { buildFloorInner(); lowify(world); }
+function buildFloorInner() {
   if (world) { scene.remove(world); disposeGroup(world); }
   world = new THREE.Group(); scene.add(world); blocks = []; FLICK.length = 0; flames = []; tvMesh = null; ritual = null;
   PL.forEach(l => { l.intensity = 0; }); moon.intensity = 0;
@@ -1237,7 +1240,7 @@ function updateLights(dt) {
   let fi = 3.4; if (danger > .5 && Math.random() < (danger - .5) * .5) fi = .25; if (spectating()) fi = 0; flash.intensity += (fi - flash.intensity) * Math.min(1, dt * 25);
   for (const f of flames) f.m.scale.set(1, .8 + Math.random() * .5, 1);
   if (ritual) { ritual.rotation.z += dt * .15; ritual.material.opacity = .7 + Math.sin(time * 2) * .25; }
-  if (tvMesh) { tvT -= dt; if (tvT <= 0) { tvT = .08; drawTV(); } }
+  if (tvMesh) { tvT -= dt; if (tvT <= 0) { tvT = QUAL.level ? .08 : .16; drawTV(); } }
 }
 function drawTV() {
   const g = tvg, W = 320, H = 180;
@@ -1275,10 +1278,9 @@ function draw2D() {
     if (b && img) { const moving = Math.hypot(joy.x, joy.y) > .12; const h = H * .43, w = h * b[2] / b[3], x = W - w + W * .015 + Math.sin(time * (moving ? 5.5 : 1.5)) * (moving ? 6 : 2), y = H - h + Math.abs(Math.cos(time * (moving ? 5.5 : 1.3))) * (moving ? 8 : 3) + fire * H * .18; ctx.drawImage(img, ...b, x, y, w, h); }
     if (fire > 0) { ctx.fillStyle = 'rgba(230,225,170,' + fire * .55 + ')'; ctx.beginPath(); ctx.arc(W * .5, H * .5, H * .045, 0, Math.PI * 2); ctx.fill(); }
   }
-  const v = .62 + danger * .3, grad = ctx.createRadialGradient(W / 2, H / 2, H * (.28 - danger * .1), W / 2, H / 2, W * .58);
-  grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, `rgba(${Math.round(danger * 30)},0,0,${v})`); ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(vignette(W, H), 0, 0); if (danger > .05) { ctx.fillStyle = 'rgba(40,0,0,' + danger * .28 + ')'; ctx.fillRect(0, 0, W, H); }
   // 필름 노이즈 (귀신이 가까울수록 심해짐)
-  if (GRAIN) { ctx.globalAlpha = .05 + danger * .14; ctx.drawImage(GRAIN, Math.random() * -128, Math.random() * -128, W + 256, H + 256); ctx.globalAlpha = 1; }
+  if (GRAIN && QUAL.level >= 1) { ctx.globalAlpha = .05 + danger * .14; ctx.drawImage(GRAIN, Math.random() * -128, Math.random() * -128, W + 256, H + 256); ctx.globalAlpha = 1; }
   if (danger > .7 && Math.random() < .08) { ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fillRect(0, Math.random() * H, W, Math.random() * 18); }
   if (hurtFlash) { ctx.fillStyle = 'rgba(120,8,4,' + hurtFlash * .3 + ')'; ctx.fillRect(0, 0, W, H); }
   if (jumpScare > 0 && SPR[jumpKind]) { // 점프 스케어
@@ -1288,7 +1290,12 @@ function draw2D() {
   }
   if (spectating()) { ctx.fillStyle = 'rgba(20,40,60,.25)'; ctx.fillRect(0, 0, W, H); }
 }
-let GRAIN = null;
+let GRAIN = null, VIG = null;
+function vignette(W, H) { // 매 프레임 그라데이션을 만들지 않고 한 번 그려 둔 것을 쓴다
+  if (VIG && VIG.width === W && VIG.height === H) return VIG;
+  VIG = mkCanvas(W, H); const g = VIG.getContext('2d'), gr = g.createRadialGradient(W / 2, H / 2, H * .26, W / 2, H / 2, W * .58);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.66)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); return VIG;
+}
 (() => { const c = mkCanvas(256, 256), g = c.getContext('2d'), d = g.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); GRAIN = c; })();
 function drawMap() {
   const m = mapctx, sz = 118 / 15, off = 7; m.clearRect(0, 0, 118, 118); m.fillStyle = '#080d10'; m.fillRect(0, 0, 118, 118);
@@ -1307,7 +1314,7 @@ function drawMenu(dt) { // 시작 화면: 실제 교실을 천천히 둘러보�
     const mg = ghosts[0], on = Math.sin(menuT * .45) > .55; mg.warp += ((on ? 1 : 0) - mg.warp) * Math.min(1, dt * 3);
     flash.intensity = 2.4; updateLights(dt); syncGhostMeshes(); renderer.render(scene, cam); ctx.clearRect(0, 0, fx.width, fx.height);
     const W = fx.width, H = fx.height, gr = ctx.createRadialGradient(W / 2, H / 2, H * .2, W / 2, H / 2, W * .6); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.7)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
-    if (GRAIN) { ctx.globalAlpha = .06; ctx.drawImage(GRAIN, Math.random() * -128, Math.random() * -128, W + 256, H + 256); ctx.globalAlpha = 1; }
+    if (GRAIN && QUAL.level >= 1) { ctx.globalAlpha = .06; ctx.drawImage(GRAIN, Math.random() * -128, Math.random() * -128, W + 256, H + 256); ctx.globalAlpha = 1; }
     return;
   }
   renderer.clear(); ctx.clearRect(0, 0, fx.width, fx.height);
@@ -1356,7 +1363,7 @@ function makeCar(color, ghostly) {
   return g;
 }
 function startDrive(seed) {
-  buildDrive(); state = 'drive'; portraitUntil = 0; hide(); document.body.classList.add('playing');
+  buildDrive(); lowify(DS.scene); state = 'drive'; portraitUntil = 0; hide(); document.body.classList.add('playing');
   $('ui').classList.remove('hidden'); $('minimap').classList.add('hidden'); $('cross').classList.add('hidden'); $('spectate').classList.add('hidden');
   const iv = mode === 'hard' ? .56 : .84;
   drive = { x: 0, z: 0, t: 0, nextZ: -25, iv, obs: [], hp: Math.max(3, player.hp > 0 ? player.hp : 3), inv: 0, rng: rng(seed || 1), done: false, flashT: rand(4, 8), bolt: 0 };
@@ -1406,8 +1413,8 @@ function drawDrive(dt) {
   for (const id in MP.peers) { const p = MP.peers[id]; let car = DS.others[id]; if (!p.dr) { if (car) car.visible = false; continue; } if (!car) { car = DS.others[id] = makeCar(0x6d3b8a, true); s.add(car); } car.visible = true; car.position.set(p.dr.x, 0, drive.z - (p.dr.t - drive.t) * 10 + .01); }
   renderer.render(s, c);
   const W = fx.width, H = fx.height; ctx.clearRect(0, 0, W, H);
-  const gr = ctx.createRadialGradient(W / 2, H / 2, H * .25, W / 2, H / 2, W * .6); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.6)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
-  if (GRAIN) { ctx.globalAlpha = .06; ctx.drawImage(GRAIN, Math.random() * -128, Math.random() * -128, W + 256, H + 256); ctx.globalAlpha = 1; }
+  ctx.drawImage(vignette(W, H), 0, 0);
+  if (GRAIN && QUAL.level >= 1) { ctx.globalAlpha = .06; ctx.drawImage(GRAIN, Math.random() * -128, Math.random() * -128, W + 256, H + 256); ctx.globalAlpha = 1; }
   if (drive.bolt > 0) { ctx.fillStyle = 'rgba(200,220,255,' + drive.bolt * .5 + ')'; ctx.fillRect(0, 0, W, H); }
   if (hurtFlash) { ctx.fillStyle = 'rgba(140,10,4,' + hurtFlash * .25 + ')'; ctx.fillRect(0, 0, W, H); }
 }
@@ -1435,12 +1442,12 @@ function backToClassroom() { stage = 1; map = layouts[0]; buildFloor(); clearGho
 function menu() {
   state = 'menu'; drive = null; release(); document.body.classList.remove('playing'); $('ui').classList.add('hidden');
   if (stage !== 1 || !world) backToClassroom(); else { clearGhostMeshes(); clearPickMeshes(); ghosts = []; pickups = []; bolts.forEach(b => b.m && scene.remove(b.m)); bolts = []; }
-  show('<div class="overline">2학년 1반 · 폐교의 밤</div><img class="logo-image" src="' + LOGO_SRC + '" alt="귀신워프랜즈"><h1 style="font-size:clamp(18px,3.5vw,30px);letter-spacing:1px;margin:1px 0 8px">교실의 밤 <span style="display:inline;font-size:12px">3D HORROR</span></h1><p>불이 꺼진 2-1 교실에서 눈을 떴다.<br>부적을 찾아 악령을 퇴마하고 탈출하라.</p><div class="mode"><button id="normal">노멀 모드</button><button id="hard" class="secondary">어려움 모드</button><button id="multi" class="team">👥 친구와 함께</button></div><small>왼쪽 조이스틱으로 이동 · 오른쪽 화면을 밀어 둘러보기<br>공격 버튼으로 퇴마 · 최종 보스에서 합동 공격 · 키보드 없이 모두 조작</small><details class="opts"><summary>⚙ 설정</summary><div class="options"><label><input id="portraitsToggle" type="checkbox" ' + (portraitsEnabled ? 'checked' : '') + '> 학생 사진 TV 연출</label><label><input id="bgmToggle" type="checkbox" ' + (!muted ? 'checked' : '') + '> BGM 및 효과음</label><label><input id="jumpToggle" type="checkbox" ' + (SET.jump ? 'checked' : '') + '> 깜짝 놀람 연출</label></div><div class="options"><label>그래픽 <select id="qual"><option value="auto">자동</option><option value="2">높음</option><option value="1">보통</option><option value="0">낮음 (빠름)</option></select></label><label>시점 감도 <input id="sens" type="range" min="0.4" max="2" step="0.1" value="' + SET.sens + '"></label></div></details>', true);
+  show('<div class="overline">2학년 1반 · 폐교의 밤</div><img class="logo-image" src="' + LOGO_SRC + '" alt="귀신워프랜즈"><h1 style="font-size:clamp(18px,3.5vw,30px);letter-spacing:1px;margin:1px 0 8px">교실의 밤 <span style="display:inline;font-size:12px">3D HORROR</span></h1><p>불이 꺼진 2-1 교실에서 눈을 떴다.<br>부적을 찾아 악령을 퇴마하고 탈출하라.</p><div class="mode"><button id="normal">노멀 모드</button><button id="hard" class="secondary">어려움 모드</button><button id="multi" class="team">👥 친구와 함께</button></div><small>왼쪽 조이스틱으로 이동 · 오른쪽 화면을 밀어 둘러보기<br>공격 버튼으로 퇴마 · 최종 보스에서 합동 공격 · 키보드 없이 모두 조작</small><details class="opts"><summary>⚙ 설정</summary><div class="options"><label><input id="portraitsToggle" type="checkbox" ' + (portraitsEnabled ? 'checked' : '') + '> 학생 사진 TV 연출</label><label><input id="bgmToggle" type="checkbox" ' + (!muted ? 'checked' : '') + '> BGM 및 효과음</label><label><input id="jumpToggle" type="checkbox" ' + (SET.jump ? 'checked' : '') + '> 깜짝 놀람 연출</label></div><div class="options"><label>그래픽 <select id="qual"><option value="auto">자동</option><option value="2">높음</option><option value="1">보통</option><option value="0">가벼움 (태블릿)</option></select></label><label>시점 감도 <input id="sens" type="range" min="0.4" max="2" step="0.1" value="' + SET.sens + '"></label></div></details>', true);
   $('normal').onclick = () => { leaveRoom(); start('normal'); }; $('hard').onclick = () => { leaveRoom(); start('hard'); }; $('multi').onclick = lobby;
   $('portraitsToggle').onchange = e => { portraitsEnabled = SET.portraits = e.target.checked; saveSet(); };
   $('bgmToggle').onchange = e => { muted = SET.muted = !e.target.checked; saveSet(); syncAudio(); };
   $('jumpToggle').onchange = e => { SET.jump = e.target.checked; saveSet(); };
-  $('qual').value = SET.quality; $('qual').onchange = e => { SET.quality = e.target.value; saveSet(); applyQuality(SET.quality === 'auto' ? 2 : +SET.quality); };
+  $('qual').value = SET.quality; $('qual').onchange = e => { SET.quality = e.target.value; saveSet(); applyQuality(SET.quality === 'auto' ? autoLevel() : +SET.quality); };
   $('sens').oninput = e => { SET.sens = +e.target.value; saveSet(); };
 }
 function lobby() {
@@ -1485,16 +1492,34 @@ function pause() {
 }
 
 /* ================= 그래픽 품질 (태블릿 성능에 맞춰 자동 조절) ================= */
-const QUAL = { dpr: 1.5, level: 2, acc: 0, n: 0 };
+const QUAL = { dpr: 1, level: -1, acc: 0, n: 0 };
+const autoLevel = () => TOUCH ? 0 : 2;
+/* 0 가벼움(태블릿 기본): 해상도 낮춤 · 그림자 끔 · 보조 조명 끔 · 가벼운 재질(Lambert) · 노이즈 끔
+   1 보통: 해상도 1배 · 보조 조명 켬 · 그림자 끔 / 2 높음: 해상도 1.5배 · 손전등 그림자 */
+const LOWM = new Map();
+function lowMat(m) {
+  if (!m || !m.isMeshStandardMaterial) return m;
+  let l = LOWM.get(m);
+  if (!l) { l = new THREE.MeshLambertMaterial({ map: m.map, color: m.color.clone().multiplyScalar(.5), emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, transparent: m.transparent, opacity: m.opacity, side: m.side, alphaTest: m.alphaTest, depthWrite: m.depthWrite, fog: m.fog, vertexColors: m.vertexColors }); l.userData.hi = m; LOWM.set(m, l); }
+  return l;
+}
+function lowify(root) {
+  if (!root) return; const low = QUAL.level === 0;
+  root.traverse(o => { if (!o.isMesh || o.material?.isShaderMaterial) return;
+    const sw = m => low ? lowMat(m) : (m && m.userData && m.userData.hi) || m;
+    o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); });
+}
 function applyQuality(l) {
-  QUAL.level = l; QUAL.dpr = [.75, 1.1, 1.6][l];
-  const sh = l >= 1; if (flash.castShadow !== sh) flash.castShadow = sh;
+  const prev = QUAL.level; QUAL.level = l; QUAL.dpr = [.7, 1, 1.5][l];
+  const sh = l >= 2; if (flash.castShadow !== sh) flash.castShadow = sh; if (renderer.shadowMap.enabled !== sh) { renderer.shadowMap.enabled = sh; scene.traverse(o => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; }); }
+  const aux = l >= 1; bounce.visible = moon.visible = PL[2].visible = PL[3].visible = aux; REMOTE_L.forEach(r => r.visible = aux);
+  if ((prev === 0) !== (l === 0)) { lowify(scene); if (DS.scene) lowify(DS.scene); }
   const ms = l === 2 ? 1024 : 512; if (flash.shadow.mapSize.x !== ms) { flash.shadow.mapSize.set(ms, ms); if (flash.shadow.map) { flash.shadow.map.dispose(); flash.shadow.map = null; } }
 }
 function autoQuality(dt) {
   if (SET.quality !== 'auto' || (state !== 'play' && state !== 'drive')) return;
   QUAL.acc += dt; QUAL.n++;
-  if (QUAL.acc > 3) { const avg = QUAL.acc / QUAL.n; QUAL.acc = 0; QUAL.n = 0; if (avg > 1 / 34 && QUAL.level > 0) applyQuality(QUAL.level - 1); }
+  if (QUAL.acc > 2) { const avg = QUAL.acc / QUAL.n; QUAL.acc = 0; QUAL.n = 0; if (avg > 1 / 40 && QUAL.level > 0) applyQuality(QUAL.level - 1); }
 }
 
 /* ================= 입력: 태블릿 터치 · 키보드 · 마우스 ================= */
@@ -1553,10 +1578,10 @@ function loop(ms) {
   } catch (e) { console.error(e); }
   requestAnimationFrame(loop);
 }
-applyQuality(SET.quality === 'auto' ? 2 : +SET.quality);
+applyQuality(SET.quality === 'auto' ? autoLevel() : +SET.quality);
 loadAssets().then(() => { $('loading').classList.add('hidden'); backToClassroom(); menu(); }).catch(e => { console.error(e); fatal('자료를 불러오지 못했어요.'); });
 requestAnimationFrame(loop);
-if (TEST) window.__GW = { start, floor, update, attack, hit, pause, free, visible, pathTo, nextFloor, startDrive, menu, lobby, MP, NET: window.NET, set: SET,
+if (TEST) window.__GW = { applyQuality, start, floor, update, attack, hit, pause, free, visible, pathTo, nextFloor, startDrive, menu, lobby, MP, NET: window.NET, set: SET,
   get state() { return state; }, get player() { return player; }, get stage() { return stage; }, get ghosts() { return ghosts; }, set ghosts(v) { ghosts = v; }, get bolts() { return bolts; }, get pickups() { return pickups; },
   get drive() { return drive; }, get joy() { return joy; }, get kills() { return kills; }, get target() { return target; }, get world() { return world; }, get ready() { return assetsReady; }, renderer, scene, cam, get qual() { return QUAL; } };
 })();
